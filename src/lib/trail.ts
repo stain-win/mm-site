@@ -142,7 +142,9 @@ const HOME: Stop[] = [
   { at: 34, side: 1, reach: 2.6, plant: family, fox: [-2.2, 0.9, 0.5] },
   { at: 46, side: -1, reach: 2.7, plant: vault, fox: [2.3, 0.7, 0.3] },
   { at: 58, side: 1, reach: 2.5, plant: lone, fox: [-1.5, 0.5, 0.6] },
-  { at: 70, side: 1, reach: 3, plant: grove, fox: [-3.3, 1.7, 0.5] },
+  // Both last stops are on one side, so the gap is longer: on phones the camera
+  // must be past the plant before it.
+  { at: 73, side: 1, reach: 3, plant: grove, fox: [-3.3, 1.7, 0.5] },
 ];
 
 /** A project's page: its own planting at both ends, the others in between. */
@@ -150,16 +152,34 @@ const chapters = (
   own: Stop["plant"],
   second: Stop["plant"],
   third: Stop["plant"],
+  /** For a project with one more chapter. */
+  fourth?: Stop["plant"],
 ): Stop[] => [
   { at: 0, side: 1, reach: 3, plant: own, fox: [-2.5, 0.6, 0.35] },
   { at: 20, side: -1, reach: 2.6, plant: second, fox: [1.8, 0.7, -0.5] },
   { at: 32, side: 1, reach: 2.6, plant: third, fox: [-1.9, 0.8, 0.5] },
-  { at: 44, side: -1, reach: 2.6, plant: lone, fox: [1.7, 0.6, 0.2] },
-  { at: 56, side: 1, reach: 3, plant: own, fox: [-1.9, 1.5, 0.4] },
+  {
+    at: 44,
+    side: -1,
+    reach: 2.6,
+    plant: fourth ?? lone,
+    fox: [1.7, 0.6, 0.2],
+  },
+  ...(fourth
+    ? [{ at: 56, side: 1, reach: 2.6, plant: lone, fox: [-1.7, 0.6, 0.4] } as Stop]
+    : []),
+  {
+    // Longer for the same reason as on the homepage.
+    at: fourth ? 71 : 56,
+    side: 1,
+    reach: 3,
+    plant: own,
+    fox: [-1.9, 1.5, 0.4],
+  },
 ];
 
 const PROJECT_STOPS = {
-  codegenerato: chapters(pipes, vault, family),
+  codegenerato: chapters(pipes, vault, family, pipes),
   tally: chapters(family, pipes, vault),
   gaia: chapters(vault, family, pipes),
 };

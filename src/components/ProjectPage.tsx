@@ -1,12 +1,12 @@
-import { Link, Meta } from "@solidjs/meta";
 import { For, Show, onCleanup, onMount } from "solid-js";
 import DesertShell from "./DesertShell";
+import Seo from "./Seo";
 import Stone from "./Stone";
 import { trackBloom } from "~/lib/bloom";
 import { PROJECTS, type Project } from "~/lib/projects";
+import { AUTHOR, projectGraph } from "~/lib/site";
 import "./project-page.css";
 
-const SITE = "https://miroslavmitrovic.rs";
 const STONES = [
   { color: "#ff7714", seed: 31, blooms: [{ x: 945, y: 725, r: 150 }] },
   {
@@ -67,26 +67,21 @@ function Chapters(props: { project: Project; paused: () => boolean }) {
 
 export default function ProjectPage(props: { slug: Project["slug"] }) {
   const project = PROJECTS.find((p) => p.slug === props.slug)!;
-  const title = `${project.title} — Miroslav Mitrović`;
-  const url = `${SITE}/work/${project.slug}`;
-  const image = `${SITE}/work/${project.slug}-og.jpg`;
+  const title = `${project.title}: ${project.summary} — ${AUTHOR}`;
   return (
     <>
-      <Meta name="description" content={project.blurb} />
-      <Link rel="canonical" href={url} />
-      <Meta property="og:type" content="article" />
-      <Meta property="og:url" content={url} />
-      <Meta property="og:title" content={title} />
-      <Meta property="og:description" content={project.blurb} />
-      <Meta property="og:image" content={image} />
-      <Meta name="twitter:card" content="summary_large_image" />
-      <Meta name="twitter:title" content={title} />
-      <Meta name="twitter:description" content={project.blurb} />
-      <Meta name="twitter:image" content={image} />
+      <Seo
+        title={title}
+        description={project.blurb}
+        path={`/work/${project.slug}`}
+        image={`/work/${project.slug}-og.jpg`}
+        imageAlt={`${project.title}, beside low-poly cacti and a fox at night`}
+        type="article"
+        graph={projectGraph(project, title)}
+      />
       <DesertShell
         panorama
         away
-        title={title}
         poster={`/work/${project.slug}-scene.png`}
         alt={`The low-poly cacti planted for ${project.title}, at night`}
         hint="Scroll to walk · Tap to bloom"

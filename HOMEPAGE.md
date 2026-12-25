@@ -35,6 +35,8 @@ The walk starts at night. From Gaia onwards the horizon warms, reaching first li
 
 `/work/codegenerato`, `/work/tally` and `/work/gaia` use the same walk with the project's own planting at both ends. Copy lives in [projects.ts](src/lib/projects.ts) and must be checkable against the project itself. `<slug>-scene.png` stands in while the scene loads and `<slug>-og.jpg` is the social card.
 
+Search and social tags live in [Seo.tsx](src/components/Seo.tsx), and structured data in [site.ts](src/lib/site.ts). `sitemap.xml` and `llms.txt` are built from the project list. When a page's content changes, update its `updated` date in `projects.ts`, or `HOME_UPDATED` for the homepage. Each project needs as many stops in `trail.ts` as it has chapters, plus the opening and the contact section.
+
 The 404 page has a single plant, the fox and a link home. The build writes it to `404.html`, which Firebase serves for unknown addresses.
 
 ## Logo

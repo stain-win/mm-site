@@ -1,6 +1,6 @@
 import { Meta } from "@solidjs/meta";
 import { For, onCleanup, onMount } from "solid-js";
-import DesertShell from "~/components/DesertShell";
+import DesertShell, { TITLE } from "~/components/DesertShell";
 import Stone, { Dunes, type Bloom } from "~/components/Stone";
 import { trackBloom } from "~/lib/bloom";
 import { PROJECTS } from "~/lib/projects";
@@ -89,6 +89,7 @@ export default function DesertHome() {
     <>
       <Meta name="robots" content="noindex" />
       <DesertShell
+        title={TITLE}
         ground={<Dunes seed={9} />}
         poster="/desert.png"
         alt="Faceted cactus garden with golden spines, pink flowers and blue-green agaves"

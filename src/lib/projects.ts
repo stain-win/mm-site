@@ -10,6 +10,12 @@ export interface Chapter {
 export interface Project {
   /** The page lives at /work/<slug>. */
   slug: "codegenerato" | "tally" | "gaia";
+  /** What it is in a few words, for the page title. */
+  summary: string;
+  /** When the page's content last changed, for the sitemap. */
+  updated: string;
+  /** The schema.org type and its own fields. */
+  schema: { "@type": string } & Record<string, string>;
   intro: string;
   chapters: Chapter[];
   builtWith: string[];
@@ -31,6 +37,14 @@ export interface Project {
 export const PROJECTS: Project[] = [
   {
     slug: "codegenerato",
+    summary: "Free online developer tools",
+    updated: "2026-12-25",
+    schema: {
+      "@type": "WebApplication",
+      applicationCategory: "DeveloperApplication",
+      operatingSystem: "Any",
+      browserRequirements: "Requires JavaScript",
+    },
     intro:
       "More than twenty small tools for the jobs that interrupt a developer’s day.",
     chapters: [
@@ -38,7 +52,7 @@ export const PROJECTS: Project[] = [
         title: "Everything in the tab",
         text: [
           "Check some JSON, read a token, turn a timestamp into a date, make a QR code. Each tool opens straight away and does one job.",
-          "The tools run in your browser. What you paste in stays on your device.",
+          "Nearly all of them run in your browser, so what you paste in stays on your device.",
         ],
         image: {
           src: "/work/codegenerato-wide.jpg",
@@ -46,10 +60,21 @@ export const PROJECTS: Project[] = [
         },
       },
       {
+        title: "A QR code for anything",
+        text: [
+          "Links, WiFi logins, contact cards and more. The code redraws as you type. Change the colors, reshape the dots or put your logo in the middle.",
+          "Save it as a PNG, or as an SVG for print. For a big batch, the bulk generator takes a CSV file and does that work on a server.",
+        ],
+        image: {
+          src: "/work/codegenerato-qr.jpg",
+          alt: "The QR Code Generator in CodeGenerato.rs, with a live preview of a code for a website",
+        },
+      },
+      {
         title: "SQL for a JSON file",
         text: [
           "The JSON SQL Analyzer is the most ambitious tool here. Drop in a large log and question it with SQL.",
-          "There’s no server doing the work. The page loads DuckDB, a full analytical database, as WebAssembly. A slow query can be cancelled halfway through.",
+          "There’s no server involved. The page loads DuckDB, a full analytical database, as WebAssembly. A slow query can be cancelled halfway through.",
         ],
         image: {
           src: "/work/codegenerato-sql.jpg",
@@ -67,7 +92,7 @@ export const PROJECTS: Project[] = [
     index: "01",
     title: "CodeGenerato.rs",
     blurb:
-      "Validate JSON, generate QR codes or convert timestamps. Each tool runs in your browser, so your data stays on your device.",
+      "Validate JSON, generate QR codes or convert timestamps. Nearly every tool runs in your browser, so your data stays on your device.",
     category: "Developer tools",
     preview: "/work/codegenerato.png",
     detail: "/work/codegenerato-detail.jpg",
@@ -78,6 +103,14 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "tally",
+    summary: "Shared shopping list app",
+    updated: "2026-12-25",
+    schema: {
+      "@type": "WebApplication",
+      applicationCategory: "LifestyleApplication",
+      operatingSystem: "Any",
+      browserRequirements: "Requires JavaScript",
+    },
     intro: "One shopping list for the whole household, kept in sync as you shop.",
     chapters: [
       {
@@ -124,6 +157,14 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "gaia",
+    summary: "Self-hosted secrets manager",
+    updated: "2026-12-25",
+    schema: {
+      "@type": "SoftwareSourceCode",
+      codeRepository: "https://github.com/stain-win/gaia",
+      programmingLanguage: "Go",
+      license: "https://opensource.org/license/mit",
+    },
     intro:
       "A small, self-hosted home for passwords and API keys. It’s open source.",
     chapters: [
