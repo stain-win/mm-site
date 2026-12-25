@@ -44,7 +44,7 @@ export default function DesertShell(props: {
   panorama?: boolean;
   /** Sits between the page and the footer. */
   ground?: JSX.Element;
-  /** Page title. The homepage's by default. */
+  /** Page title, for pages without their own Seo tags. */
   title?: string;
   /** Any page but the homepage, so its links lead back there. */
   away?: boolean;
@@ -152,7 +152,9 @@ export default function DesertShell(props: {
       <p class="whisper" role="status" classList={{ heard: !!message() }}>
         {message()}
       </p>
-      <Title>{props.title ?? TITLE}</Title>
+      <Show when={props.title}>
+        <Title>{props.title}</Title>
+      </Show>
       <header>
         <a
           href={home() || "#oasis"}

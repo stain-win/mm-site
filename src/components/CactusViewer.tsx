@@ -59,7 +59,7 @@ export default function CactusViewer(props: {
   });
   return (
     <figure class={props.class} classList={{ live: ready() }}>
-      <img src={props.poster} alt={props.alt} />
+      <img src={props.poster} alt={props.alt} fetchpriority="high" />
       <canvas
         ref={canvas}
         aria-hidden="true"
