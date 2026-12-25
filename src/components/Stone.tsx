@@ -14,6 +14,8 @@ const Facets = (props: { each: Facet[] }) => (
 /** A preview set into a cut stone, with flowers growing over its rim. */
 export default function Stone(props: {
   src: string;
+  /** Leave out when the text beside the stone already names the project. */
+  alt?: string;
   color: string;
   seed: number;
   blooms: Bloom[];
@@ -26,7 +28,7 @@ export default function Stone(props: {
         <Facets each={stone.facets} />
       </svg>
       <div class="stone-window" style={{ "clip-path": stone.clip }}>
-        <img src={props.src} alt="" loading="lazy" />
+        <img src={props.src} alt={props.alt ?? ""} loading="lazy" />
       </div>
       <svg viewBox="0 0 1000 760" aria-hidden="true">
         <For each={props.blooms}>

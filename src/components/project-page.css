@@ -1,0 +1,79 @@
+/* A project's page: the same walk as the homepage, one chapter at each stop. */
+#oasis .project-cover h1 {
+  font-size: min(calc(48vw / var(--letters) * 1.83), 13vw, 210px);
+  margin-top: 0.12em;
+}
+.chapters section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1.8vw;
+  width: 44vw;
+  min-height: 100svh;
+  margin-block: 45svh;
+  pointer-events: none;
+}
+.chapters section > * {
+  pointer-events: auto;
+}
+.chapters section:nth-of-type(odd) {
+  margin-left: auto;
+}
+.chapters .stone {
+  width: min(38vw, 58svh);
+}
+#oasis .chapters h2 {
+  font-size: min(4.7vw, 84px);
+  line-height: 0.98;
+  text-wrap: balance;
+}
+#oasis .chapters p {
+  max-width: 44ch;
+  margin-top: 0.8em;
+}
+.chapters pre {
+  margin-top: 1.4em;
+  padding: 0.9em 1.3em;
+  border-radius: 1em;
+  background: #0a1a1d;
+  color: var(--sun);
+  font: 0.82em/1.5 var(--font-mono);
+  white-space: pre-wrap;
+}
+.chapters ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em 1.6em;
+  max-width: 34em;
+  margin-top: 1.8em;
+  font: 0.72em/1.6 var(--font-mono);
+  color: var(--sun);
+}
+#oasis .chapters .next {
+  margin-top: 1.4em;
+  font-weight: 500;
+}
+
+/* Phones: copy on the sky, with the plants and the stone below it. */
+@media (max-width: 800px), (max-width: 1024px) and (orientation: portrait) {
+  #oasis .project-cover h1 {
+    font-size: min(calc(86vw / var(--letters) * 1.83), 24vw, 150px);
+  }
+  .chapters section {
+    justify-content: flex-start;
+    gap: 7vw;
+    width: 100%;
+    padding-top: 7svh;
+    margin-block: 30svh;
+  }
+  .chapters .stone {
+    width: min(84vw, 42svh);
+  }
+  .chapters section:nth-of-type(odd) .stone {
+    align-self: flex-end;
+  }
+  #oasis .chapters h2 {
+    font-size: min(10vw, 68px);
+  }
+}

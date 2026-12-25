@@ -29,7 +29,7 @@ The garden fills a fixed viewport behind every section, at full brightness.
 
 ## Interaction
 
-[Three.js](src/lib/desert.ts) renders a single garden. Scrolling moves the camera in a gentle arc and slides the garden between the sides named by each section's `data-station`. Flowers on the stones open as they scroll in. Drag the background or use the arrow buttons to turn the garden. As it turns, cacti grow or shorten and their petals open in layers. Tap a cactus to toggle its flower until the next turn or scroll.
+[Three.js](src/lib/desert.ts) renders a single garden. Scrolling moves the camera in a gentle arc and slides the garden between the sides named by each section's `data-station`. Flowers on the stones open as they scroll in. Drag the background or use the arrow buttons to turn the garden. As it turns, cacti grow or shorten and their petals open in layers. Tap a cactus to keep its flower open, and again to let it close.
 
 The motion switch pauses growth, blooming, gliding and sparkles. Visitors with reduced motion enabled start paused. While paused, the garden cuts between sides without gliding and the stones' flowers rest open.
 

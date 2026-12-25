@@ -8,7 +8,7 @@ import "./index.css";
 
 const SITE = "https://miroslavmitrovic.rs";
 const DESCRIPTION =
-  "Web developer crafting fast, expressive digital experiences with TypeScript, SolidStart, Angular, GSAP and Three.js. Based in Belgrade, working worldwide.";
+  "Web developer crafting fast, expressive digital experiences with TypeScript, SolidStart, Angular, GSAP and Three.js. Based in Belgrade.";
 
 const JSON_LD = JSON.stringify({
   "@context": "https://schema.org",
@@ -59,14 +59,14 @@ function Walk(props: { paused: () => boolean }) {
         <h2 class="unseen">Selected work</h2>
         <For each={PROJECTS}>
           {(p, i) => (
-            <a href={p.href} data-station={i() % 2 ? "right" : "left"}>
+            <a href={`/work/${p.slug}`} data-station={i() % 2 ? "right" : "left"}>
               <div class="night">
                 <small>
                   {p.index} / {p.category}
                 </small>
                 <h3 style={{ "--letters": p.title.length }}>{p.title}</h3>
                 <p>{p.blurb}</p>
-                <strong>{p.action} ↗</strong>
+                <strong>Read about {p.title} →</strong>
               </div>
               <Stone src={p.wide} {...MARKERS[i()]!} />
             </a>
@@ -84,8 +84,7 @@ function Walk(props: { paused: () => boolean }) {
           </p>
           <p>
             I work across the front end, from accessible HTML and TypeScript to
-            interactive scenes built with GSAP and Three.js. I’m available for
-            freelance and contract work worldwide.
+            interactive scenes built with GSAP and Three.js.
           </p>
         </div>
       </section>
