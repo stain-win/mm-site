@@ -1,0 +1,44 @@
+.stone {
+  position: relative;
+  aspect-ratio: 1000 / 760;
+}
+.stone > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.stone svg {
+  overflow: visible;
+  pointer-events: none;
+}
+.stone img {
+  position: absolute;
+  left: 10%;
+  top: 12%;
+  width: 80%;
+  height: 76%;
+  object-fit: cover;
+  transition: scale 0.55s;
+}
+.stone-window {
+  background: #1e2032;
+}
+/* --bloom runs 0–1 with scroll. Without it, flowers rest fully open. */
+.petal {
+  --open: clamp(0, var(--bloom, 1) * 1.36 - var(--row) * 0.12, 1);
+  transform: rotate(calc(var(--angle) * (0.16 + 0.84 * var(--open))))
+    scale(calc(0.55 + 0.45 * var(--open)));
+}
+.paused .petal {
+  --open: 1;
+}
+.dunes {
+  display: block;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  a:hover > .stone img {
+    scale: 1.045;
+  }
+}

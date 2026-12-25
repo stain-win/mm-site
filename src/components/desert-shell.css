@@ -1,0 +1,462 @@
+html:has(#oasis) {
+  background: #0e2327;
+}
+#oasis {
+  --sand: #fff4de;
+  --sun: #ffbd58;
+  --edge: 1px solid #fbf3df3b;
+  color: var(--sand);
+  background: #0e2327;
+  isolation: isolate;
+  padding-inline: max(6vw, (100vw - 1540px)/2);
+  overflow: clip;
+  font-size: clamp(16px, 1.35vw, 21px);
+}
+#oasis header,
+#oasis nav,
+#contact-me div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#oasis header {
+  height: clamp(78px, 11vh, 112px);
+  border-bottom: var(--edge);
+}
+.mark {
+  width: 56px;
+}
+#oasis svg {
+  color: var(--sun);
+}
+#oasis a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  transition: color 0.24s;
+}
+#oasis nav {
+  white-space: nowrap;
+  gap: 3.5vw;
+  font-size: clamp(16px, 1.2vw, 19px);
+}
+#oasis a:hover,
+#oasis :is(h1, h2) span {
+  color: var(--sun);
+}
+.desert-cover {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: max(570px, calc(100svh - clamp(78px, 11vh, 112px)));
+  pointer-events: none;
+}
+.desert-cover > div:first-child {
+  z-index: 1;
+  padding: 4vw 0;
+}
+#oasis :is(h1, h2, h3) {
+  font: 600 min(10.3vw, 180px)/0.91 var(--font-display);
+  letter-spacing: -0.035em;
+  margin-left: -0.045em;
+}
+#oasis p {
+  line-height: 1.55;
+  color: #d3e1d9;
+  max-width: 39ch;
+}
+#oasis em {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-style: italic;
+}
+#oasis .desert-cover p {
+  margin: 1.35em 0;
+  width: min(42vw, 34ch);
+  color: var(--sand);
+  font-size: clamp(19px, 1.95vw, 33px);
+  line-height: 1.37;
+  letter-spacing: -0.018em;
+  text-wrap: pretty;
+}
+.desert-cover em {
+  color: var(--sun);
+  font-size: 1.08em;
+}
+#oasis .desert-cover a {
+  pointer-events: auto;
+  gap: 1.5em;
+  color: #132727;
+  background: var(--sun);
+  border-radius: 3em;
+  padding: 0.84em 1.5em;
+  font-size: 0.92em;
+  font-weight: 500;
+  transition: background 0.2s;
+}
+#oasis .desert-cover a:hover {
+  background: var(--sand);
+}
+.desert-cover a span {
+  font-size: 1.45em;
+  line-height: 1;
+}
+
+.diorama {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse at 76% 40%,
+    #176557,
+    #103c39 46%,
+    #0e2327 92%
+  );
+}
+.desert-view,
+.desert-view canvas,
+.sparkles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.desert-view img {
+  position: absolute;
+  width: min(118vh, 68vw);
+  max-width: none;
+  bottom: max(-14vw, -20vh);
+  left: 77%;
+  translate: -50% 0;
+}
+.sparkles {
+  pointer-events: none;
+}
+.sparkles i {
+  position: absolute;
+  aspect-ratio: 0.55;
+  background: #ffdf88;
+  clip-path: polygon(
+    50% 0,
+    61% 37%,
+    100% 50%,
+    61% 63%,
+    50% 100%,
+    39% 63%,
+    0 50%,
+    39% 37%
+  );
+  animation: twinkle 4s ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.14;
+    transform: translateY(5px) scale(0.32);
+  }
+  44% {
+    opacity: 1;
+    transform: translateY(-5px) scale(1);
+  }
+  70% {
+    opacity: 0.46;
+    transform: translateY(-1px) scale(0.65);
+  }
+}
+.paused .sparkles i {
+  animation-play-state: paused;
+}
+.motion-switch {
+  width: 44px;
+  height: 44px;
+  border: var(--edge);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.motion-switch:hover {
+  border-color: var(--sun);
+}
+#oasis header {
+  position: relative;
+}
+#oasis header,
+#oasis main,
+#oasis footer {
+  pointer-events: none;
+}
+#oasis :is(a, button, h1, h2, p, footer) {
+  pointer-events: auto;
+}
+.diorama.reading .desert-view figcaption {
+  visibility: hidden;
+}
+.desert-view canvas {
+  opacity: 0;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+}
+.desert-view canvas:active {
+  cursor: grabbing;
+}
+.desert-view.live canvas {
+  opacity: 1;
+}
+.desert-view.live img {
+  opacity: 0;
+}
+.desert-view figcaption {
+  display: none;
+  position: absolute;
+  bottom: 2%;
+  z-index: 1;
+  background: #0e2327d9;
+  border-radius: 32px;
+  left: 76%;
+  translate: -50%;
+  align-items: center;
+  white-space: nowrap;
+  gap: 0.75em;
+  color: #d3e1d9;
+  font: 11px var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.desert-view.live figcaption {
+  display: flex;
+}
+.desert-view button {
+  cursor: pointer;
+  font: 20px var(--font-body);
+  width: 44px;
+  height: 44px;
+  color: var(--sun);
+}
+.desert-view button:hover {
+  color: white;
+}
+#oasis h2 {
+  font-size: min(6.5vw, 112px);
+}
+#oasis h2 em {
+  font-size: 1.06em;
+}
+#contact-me {
+  width: min(40vw, 680px);
+  padding: 5vw 0 23svh;
+  border-top: var(--edge);
+}
+#contact-me svg {
+  width: 72px;
+  margin: 0 0 2em;
+}
+#contact-me > a {
+  margin: 1.4em auto 4em;
+  font-size: 1.25em;
+}
+#contact-me div {
+  border-top: var(--edge);
+  gap: 1.5em;
+  font-size: 0.88em;
+  padding: 1em 0;
+}
+#contact-me div a:last-child {
+  margin-left: auto;
+}
+@media (max-width: 800px), (max-width: 1024px) and (orientation: portrait) {
+  .desert-view img {
+    width: min(150vw, 78svh);
+    left: 60%;
+    bottom: -13svh;
+  }
+  .desert-view figcaption {
+    left: 50%;
+  }
+  .sparkles {
+    top: 49%;
+    height: 51%;
+  }
+  .motion-switch {
+    border: 0;
+    margin-inline: -10px;
+  }
+  header .mark {
+    width: 46px;
+  }
+  #oasis nav {
+    font-size: 14px;
+    gap: 4vw;
+  }
+  .desert-cover {
+    display: block;
+    min-height: max(585px, calc(100svh - clamp(78px, 11vh, 112px)));
+    padding-bottom: 45px;
+  }
+  .desert-cover > div:first-child {
+    padding: 10vw 0 0;
+  }
+  #oasis h1 {
+    font-size: min(18vw, 120px);
+  }
+  .desert-cover p br {
+    display: none;
+  }
+  #oasis .desert-cover p {
+    width: min(100%, 32ch);
+    margin: 1em 0;
+    font-size: clamp(17px, 4.8vw, 26px);
+    text-wrap: pretty;
+  }
+  #contact-me {
+    width: 100%;
+    /* Lifts the copy onto the sky, above the plants. */
+    padding: 0 0 54svh;
+    margin-top: 30svh;
+    border: 0;
+  }
+  #oasis h2 {
+    font-size: min(11vw, 80px);
+  }
+  #contact-me > a {
+    font-size: 1em;
+    margin: 1em 0 2em;
+  }
+  #contact-me div {
+    font-size: 13px;
+    gap: 1em;
+  }
+}
+
+@media (max-width: 370px) {
+  #oasis nav {
+    font-size: 13px;
+    gap: 10px;
+  }
+  header .mark {
+    width: 42px;
+  }
+}
+@media (max-width: 365px) {
+  #contact-me div {
+    gap: 0.5em;
+    font-size: 12px;
+  }
+  .desert-view figcaption {
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    gap: 0.35em;
+  }
+}
+
+@media (max-height: 550px) and (max-width: 800px) {
+  #oasis .desert-cover > div {
+    background: var(--sand);
+    color: #102c2c;
+    padding: 24px;
+  }
+  #oasis .desert-cover p,
+  .desert-cover em {
+    color: #183937;
+  }
+  .desert-cover {
+    padding-top: 24px;
+    min-height: calc(550px + 40svh);
+  }
+  .desert-view figcaption {
+    display: none;
+  }
+}
+
+.panorama .desert-view img {
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  translate: none;
+  object-fit: cover;
+  object-position: 72% 100%;
+}
+
+/* Copy sits directly on the scene. A feathered patch of night sky behind it
+   keeps it readable wherever the plants end up, without drawing an edge. */
+.night {
+  position: relative;
+  isolation: isolate;
+}
+.night::before {
+  content: "";
+  position: absolute;
+  inset: -34% -24%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    rgb(12 38 41 / 0.88) 30%,
+    rgb(12 38 41 / 0.62) 62%,
+    transparent
+  );
+}
+.night small {
+  font: 12px var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sun);
+}
+/* Short names grow large and long ones still fit the column on one line. */
+#oasis .night h3 {
+  font-size: min(calc(var(--column) / var(--letters) * 1.83), 15vw, 230px);
+  font-weight: calc(300 + 400 * var(--bloom, 1));
+  line-height: 0.95;
+  margin-block: 0.16em 0.22em;
+  white-space: nowrap;
+}
+#oasis.paused .night h3 {
+  font-weight: 700;
+}
+#oasis .night strong {
+  display: inline-block;
+  margin-top: 1.4em;
+  padding-bottom: 0.15em;
+  border-bottom: 1px solid;
+  font-weight: 500;
+  color: var(--sun);
+}
+#oasis .night a:hover strong,
+#oasis a:hover .night strong {
+  color: var(--sand);
+}
+#bio .night h2 {
+  margin-bottom: 0.5em;
+}
+#oasis #bio p {
+  max-width: 44ch;
+}
+#oasis #bio h2 + p {
+  max-width: 18ch;
+  margin-bottom: 0.7em;
+  font-size: clamp(29px, 3.5vw, 60px);
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+  color: var(--sand);
+}
+#oasis #bio p em {
+  color: var(--sun);
+  font-size: 1.08em;
+}
+@media (max-width: 800px), (max-width: 1024px) and (orientation: portrait) {
+  .night::before {
+    inset: -12% -20%;
+    background: radial-gradient(
+      closest-side,
+      rgb(12 38 41 / 0.9) 66%,
+      transparent
+    );
+  }
+  #oasis .night h3 {
+    font-size: min(calc(var(--column) / var(--letters) * 1.83), 27vw, 220px);
+  }
+  #oasis .night strong {
+    margin-top: 0.9em;
+  }
+}

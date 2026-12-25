@@ -1,0 +1,315 @@
+.botanical {
+  --paper: #f7f3e7;
+  --soil: #22251b;
+  --poppy: #e4441e;
+  --rule: #27281552;
+  color-scheme: light;
+  color: var(--soil);
+  background: var(--paper);
+  padding: 0 max(5vw, (100vw - 1600px)/2);
+  font-size: clamp(16px, 1.35vw, 22px);
+}
+.botanical::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.075;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23917a43' filter='url(%23p)' d='M0 0H150V150H0z'/%3E%3C/svg%3E");
+}
+.botanical a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  transition: color 0.2s;
+}
+.botanical a:hover,
+.botanical svg,
+.intro h1 span {
+  color: var(--poppy);
+}
+.botanical :is(header, .chapter, footer div) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--rule);
+}
+.botanical header {
+  height: clamp(84px, 11svh, 116px);
+}
+.botanical header > a {
+  gap: 10px;
+  font: 700 32px var(--font-display);
+  letter-spacing: -0.09em;
+}
+.botanical nav {
+  display: flex;
+  gap: 3.2vw;
+  font-weight: 500;
+  font-size: clamp(16px, 1.2vw, 20px);
+}
+.bloom {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: clamp(600px, 84svh, 990px);
+  border-bottom: 1px solid var(--rule);
+  overflow: clip;
+}
+.intro {
+  padding: 5vw 0;
+}
+.botanical .folio,
+.pear figcaption {
+  font: 500 clamp(11px, 0.86vw, 14px) var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  display: flex;
+  align-items: center;
+  gap: 1em;
+}
+.botanical :is(h1, h2, h3) {
+  font: 500 min(11vw, 194px)/0.9 var(--font-display);
+  letter-spacing: -0.035em;
+}
+.botanical h1 {
+  margin: 0.26em 0 0.25em -0.045em;
+}
+.botanical em {
+  font: italic 400 1em/0.96 var(--font-serif);
+  letter-spacing: -0.05em;
+}
+.intro h1 + p {
+  max-width: min(35ch, 39vw);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.botanical .intro a {
+  margin-top: 2em;
+  gap: 2em;
+  color: var(--paper);
+  background: var(--soil);
+  border-radius: 4em;
+  padding: 0.84em 1.5em;
+  font-size: 0.9em;
+  font-weight: 500;
+  transition: background 0.25s;
+}
+.intro a span {
+  font-size: 1.4em;
+  line-height: 1;
+}
+.botanical .intro a:hover {
+  background: #a73516;
+}
+.pear {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: min(50vw, clamp(584px, 82svh, 870px));
+  aspect-ratio: 1;
+  max-width: 56%;
+  height: auto;
+}
+.pear canvas,
+.pear img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  touch-action: pan-y pinch-zoom;
+}
+.pear canvas {
+  cursor: grab;
+  opacity: 0;
+}
+.pear canvas:active {
+  cursor: grabbing;
+}
+.pear.live canvas {
+  opacity: 1;
+}
+.pear.live img {
+  opacity: 0;
+}
+.pear figcaption {
+  display: none;
+  position: absolute;
+  bottom: 4%;
+  left: 50%;
+  translate: -50%;
+  background: var(--paper);
+  border-radius: 3em;
+  white-space: nowrap;
+  gap: 0.35em;
+}
+.pear.live figcaption {
+  display: flex;
+}
+.pear button {
+  width: 46px;
+  height: 46px;
+  font-size: 20px;
+  cursor: pointer;
+  border-radius: 50%;
+}
+.pear button:hover {
+  color: var(--poppy);
+}
+.botanical h2 {
+  font-size: clamp(50px, 7vw, 120px);
+}
+.botanical .chapter {
+  padding: 8vw 0 3vw;
+}
+.botanical .plant-project,
+#profile {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7vw;
+  align-items: center;
+  padding: 5vw 0;
+  border-bottom: 1px solid var(--rule);
+}
+.plant-project > div:first-child {
+  overflow: hidden;
+  background: #1e2032;
+}
+.plant-project img {
+  aspect-ratio: 1.6;
+  object-fit: contain;
+  width: 100%;
+  transition: scale 0.55s;
+}
+.plant-project:hover img {
+  scale: 1.04;
+}
+.botanical h3 {
+  font-size: min(4.85vw, 85px);
+  margin: 0.48em 0;
+}
+.plant-project p {
+  color: var(--soil);
+  max-width: 40ch;
+}
+.plant-project span {
+  display: inline-block;
+  margin-top: 1.5em;
+  border-bottom: 1px solid;
+}
+#profile {
+  padding: 9vw 0;
+}
+#profile p {
+  font-size: 1.27em;
+  max-width: 39ch;
+}
+.botanical footer {
+  padding-top: 6vw;
+  text-align: center;
+}
+.botanical footer svg {
+  margin: auto auto 2vw;
+}
+.botanical footer > a {
+  margin: 2vw auto 5vw;
+  font-size: 1.25em;
+}
+.botanical footer div {
+  gap: 2em;
+  border-top: 1px solid var(--rule);
+  border-bottom: none;
+  padding: 1em 0;
+  font-size: 0.85em;
+}
+.botanical footer div a:last-child {
+  margin-left: auto;
+}
+@media (max-width: 850px) {
+  .botanical header {
+    height: 74px;
+  }
+  .botanical header > a {
+    font-size: 24px;
+    gap: 5px;
+  }
+  .botanical header svg {
+    width: 27px;
+  }
+  .botanical nav {
+    font-size: 14px;
+    gap: 4vw;
+  }
+  .bloom {
+    display: block;
+    min-height: 0;
+    border-bottom: none;
+    padding-bottom: 52px;
+  }
+  .pear::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    translate: -50%;
+    width: 90vw;
+    border-bottom: 1px solid var(--rule);
+  }
+  .pear figcaption {
+    bottom: auto;
+    top: calc(100% + 6px);
+  }
+  .intro {
+    padding: 10vw 0 0;
+  }
+  .botanical h1 {
+    font-size: min(20vw, 134px);
+  }
+  .intro h1 + p {
+    max-width: 37ch;
+  }
+  .botanical .intro a {
+    margin-top: 1.35em;
+  }
+  .pear {
+    position: relative;
+    width: min(100%, 510px);
+    max-width: none;
+    margin: 0 auto;
+  }
+  .botanical .plant-project,
+  #profile {
+    grid-template-columns: 1fr;
+    gap: 2em;
+    padding: 12vw 0;
+  }
+  .botanical h3 {
+    font-size: 10vw;
+  }
+  .botanical h2 {
+    font-size: 11vw;
+  }
+  .botanical .chapter {
+    padding: 10vw 0 7vw;
+  }
+  .botanical .folio {
+    font-size: 10px;
+    gap: 0.75em;
+  }
+  .botanical footer {
+    padding-top: 12vw;
+  }
+  .botanical footer div {
+    gap: 1em;
+    font-size: 13px;
+  }
+  .botanical footer > a {
+    font-size: 1em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plant-project:hover img {
+    scale: 1;
+  }
+}

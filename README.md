@@ -1,27 +1,64 @@
-# MmSite
+# miroslavmitrovic.rs
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 13.2.2.
+Portfolio landing page for Miroslav Mitrović — Web Developer, Belgrade.
 
-## Development server
+The homepage is a walk through a low-poly desert garden, described in `HOMEPAGE.md`.
+Earlier versions stay in the repo and open in the dev server at `/homepage1`,
+`/homepage2` and `/homepage2-1`; they are not part of the live site.
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
+## Release
 
-## Code scaffolding
+The site is static and hosted on Firebase. A pull request gets a preview link; merging
+to `main` publishes to miroslavmitrovic.rs. The Angular site before 2.0 is tagged `v1.0.0`.
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+## Stack
 
-## Build
+- **SolidStart** (SSR + static prerender for SEO)
+- **Tailwind CSS 4** (`@theme` design tokens in `src/app.css`)
+- **GSAP + ScrollTrigger** — per-letter hero choreography and scroll reveals (`src/lib/animations.ts`)
+- **Kinetic variable type** — the hero name is Bricolage Grotesque's variable build;
+  its `wght` axis (200–800) is driven per-letter by cursor proximity and scroll velocity
+  (`src/lib/kinetic-type.ts`), plus an interactive weight-axis specimen
+  (`src/components/Specimen.tsx`). The whole design system is documented in `DESIGN.md`.
+- **Typographic glyph field** — DOM-based hero backdrop: a type-specimen grid
+  of outlined glyphs in three depth layers (per-layer blur + pointer parallax),
+  with a cursor lens and ambient character flicker (`src/lib/glyph-field.ts`);
+  a radial scrim separates the field from the hero copy
+- **TypeScript** (strict)
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+## Typography
 
-## Running unit tests
+Set in **Bricolage Grotesque** (display, variable `wght`, filled + hollow-outline
+pairing) and **Gambetta italic** (editorial serif accents), with **Switzer** for
+body copy. Bricolage is served from Google Fonts (variable); Switzer + Gambetta from
+Fontshare.
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+## Commands
 
-## Running end-to-end tests
+```sh
+npm run dev        # dev server on http://localhost:3000
+npm run build      # production build → .output/ (prerendered index.html)
+npm run start      # serve the production build
+npm run typecheck  # tsc --noEmit
+```
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+## Editing content
 
-## Further help
+Homepage: `src/components/DesertShell.tsx` (hero, contact), `src/lib/projects.ts`
+(projects) and `src/routes/index.tsx` (about, SEO). The list below is for `/homepage1`.
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+- Hero copy: `src/components/Hero.tsx`
+- Projects: `PROJECTS` array in `src/components/Work.tsx` (alternating
+  editorial spreads — art panel, hollow numeral, aligned title block)
+- Bio / capabilities / stack: `src/components/About.tsx`
+- Email & socials: `src/components/Contact.tsx`
+- SEO meta + JSON-LD: `src/routes/index.tsx`
+- OG image: `public/og.png` (1200×630-ratio screenshot of the hero)
+
+## Notes
+
+- All content is server-rendered and readable without JavaScript; motion is
+  layered on top (the `js` class on `<html>` gates hidden initial states).
+- `prefers-reduced-motion` disables GSAP timelines, the glyph flicker and the
+  cursor lens (the field renders as a static specimen grid).
+- The glyph field is plain DOM + CSS transitions — no WebGL payload.
