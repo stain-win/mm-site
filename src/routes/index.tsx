@@ -23,8 +23,8 @@ const JSON_LD = JSON.stringify({
       address: { "@type": "PostalAddress", addressLocality: "Belgrade", addressCountry: "RS" },
       knowsAbout: ["TypeScript", "SolidJS", "Angular", "GSAP", "Three.js", "WebGL", "SEO"],
       sameAs: [
-        "https://github.com/miroslavmitrovic",
-        "https://www.linkedin.com/in/miroslavmitrovic"
+        "https://github.com/stain-win",
+        "https://www.linkedin.com/in/miroslav-mitrovi%C4%87-573a0529/"
       ]
     },
     {

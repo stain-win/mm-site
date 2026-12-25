@@ -1,6 +1,6 @@
 const SOCIALS = [
-  { label: "GitHub", href: "https://github.com/miroslavmitrovic" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/miroslavmitrovic" },
+  { label: "GitHub", href: "https://github.com/stain-win" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/miroslav-mitrovi%C4%87-573a0529/" },
   { label: "Request CV", href: "mailto:hello@miroslavmitrovic.rs?subject=CV%20request" }
 ];
 

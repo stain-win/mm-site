@@ -152,8 +152,8 @@ export default function DesertShell(props: {
           hello@miroslavmitrovic.rs ↗
         </a>
         <div>
-          <a href="https://github.com/miroslavmitrovic">GitHub ↗</a>
-          <a href="https://www.linkedin.com/in/miroslavmitrovic">LinkedIn ↗</a>
+          <a href="https://github.com/stain-win">GitHub ↗</a>
+          <a href="https://www.linkedin.com/in/miroslav-mitrovi%C4%87-573a0529/">LinkedIn ↗</a>
           <a href="#oasis">Back to top ↑</a>
         </div>
       </footer>
