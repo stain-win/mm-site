@@ -2,7 +2,13 @@
   "hosting": {
     "public": ".output/public",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
-    "redirects": [{ "source": "/webgl", "destination": "/", "type": 301 }],
+    "trailingSlash": false,
+    "redirects": [
+      { "source": "/webgl", "destination": "/", "type": 301 },
+      { "source": "/homepage1", "destination": "/", "type": 302 },
+      { "source": "/homepage2", "destination": "/", "type": 302 },
+      { "source": "/homepage2-1", "destination": "/", "type": 302 }
+    ],
     "headers": [
       {
         "source": "/_build/assets/**",

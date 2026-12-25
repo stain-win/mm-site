@@ -15,8 +15,12 @@ type Plant = {
   petals: Petal[];
   growth: number;
   openness: number;
+  /** Kept flowers stay open and rest a little larger than the others. */
+  size: number;
+  kept: boolean;
   override?: number;
 };
+const KEPT_SIZE = 1.24;
 export type Kit = {
   face(a: Point, b: Point, c: Point, tint: T.Color): void;
   shard(
@@ -284,7 +288,16 @@ function garden(compose: (kit: Kit) => void) {
     const petals: Petal[] = [];
     const stemEnd = positions.length;
     if (bloom) rosette(root, bloom, true, petals);
-    plants.push({ start, stemEnd, root, petals, growth: 0, openness: 0 });
+    plants.push({
+      start,
+      stemEnd,
+      root,
+      petals,
+      growth: 0,
+      openness: 0,
+      size: 1,
+      kept: false,
+    });
   }
   function rock(
     x: number,
@@ -336,70 +349,87 @@ function garden(compose: (kit: Kit) => void) {
     hinge = new T.Quaternion();
   let initial = true;
   let previousPhase = 0;
+  /** Always deforms from the original coordinates to avoid accumulating error. */
+  function pose({ start, stemEnd, root, petals, growth, openness, size }: Plant) {
+    for (let i = start + 1; i < stemEnd; i += 3)
+      live.array[i] = positions[i]! * (1 + growth);
+    for (const petal of petals) {
+      const delay = petal.row * 0.13;
+      const open = T.MathUtils.smoothstep(openness, delay, 0.74 + delay);
+      hinge.setFromAxisAngle(
+        petal.axis,
+        (1 - open) * (1.08 - petal.row * 0.31) - 0.09 * open,
+      );
+      for (let i = petal.start; i < petal.end; i += 3) {
+        vertex
+          .fromArray(positions, i)
+          .sub(root)
+          .applyQuaternion(hinge)
+          .multiplyScalar((0.64 + open * 0.54) * size)
+          .add(root);
+        vertex.y += root.y * growth;
+        vertex.toArray(live.array, i);
+      }
+    }
+  }
+  function refresh() {
+    live.needsUpdate = true;
+    geo.computeVertexNormals();
+  }
+  /** Keeps the tapped plant's flower open, or lets it close again. */
   function toggle(faceIndex: number) {
     // One non-indexed triangle has nine position components.
     const offset = faceIndex * 9;
     const plant = plants.find(
-      ({ start, stemEnd, petals }) =>
-        offset >= start && offset < (petals.at(-1)?.end ?? stemEnd),
+      ({ start, petals }) =>
+        petals.length && offset >= start && offset < petals.at(-1)!.end,
     );
-    if (plant)
-      plant.override = (plant.override ?? plant.openness) > 0.5 ? 0 : 1;
+    if (!plant) return;
+    plant.kept = !plant.kept;
+    plant.override = plant.kept ? undefined : 0;
+    return plant;
+  }
+  /** Moves plants straight to their resting shape, for pages without motion. */
+  function snap(list: Plant[]) {
+    for (const plant of list) {
+      plant.openness = plant.kept ? 1 : 0;
+      plant.size = plant.kept ? KEPT_SIZE : 1;
+      pose(plant);
+    }
+    refresh();
   }
   function grow(phase: number, dt: number) {
     let settling = false;
     const blend = initial ? 1 : 1 - Math.exp(-dt / 145);
     plants.forEach((plant, index) => {
-      const { start, stemEnd, root, petals } = plant;
       const wave = Math.sin(phase + index * 2.6);
-      // The tallest column stays below its original tip, even at full growth.
       if (phase !== previousPhase) plant.override = undefined;
+      // The tallest column stays below its original tip, even at full growth.
       const growth =
         index === 0
           ? -0.105 * (1 - Math.cos(phase))
           : (index === 1 ? 0.13 : 0.19) * wave;
-      const openness =
-        plant.override ?? 0.5 - 0.5 * Math.cos(phase * 1.5 + index * 3.04);
+      const openness = plant.kept
+        ? 1
+        : (plant.override ?? 0.5 - 0.5 * Math.cos(phase * 1.5 + index * 3.04));
+      const size = plant.kept ? KEPT_SIZE : 1;
       plant.growth += (growth - plant.growth) * blend;
       plant.openness += (openness - plant.openness) * blend;
+      plant.size += (size - plant.size) * blend;
       if (
         Math.abs(plant.growth - growth) > 0.0006 ||
-        Math.abs(plant.openness - openness) > 0.002
+        Math.abs(plant.openness - openness) > 0.002 ||
+        Math.abs(plant.size - size) > 0.002
       )
         settling = true;
-      // Always deform from the original coordinates to avoid accumulating error.
-      for (let i = start + 1; i < stemEnd; i += 3)
-        live.array[i] = positions[i]! * (1 + plant.growth);
-      for (const petal of petals) {
-        const delay = petal.row * 0.13;
-        const open = T.MathUtils.smoothstep(
-          plant.openness,
-          delay,
-          0.74 + delay,
-        );
-        hinge.setFromAxisAngle(
-          petal.axis,
-          (1 - open) * (1.08 - petal.row * 0.31) - 0.09 * open,
-        );
-        for (let i = petal.start; i < petal.end; i += 3) {
-          vertex
-            .fromArray(positions, i)
-            .sub(root)
-            .applyQuaternion(hinge)
-            .multiplyScalar(0.64 + open * 0.54)
-            .add(root);
-          vertex.y += root.y * plant.growth;
-          vertex.toArray(live.array, i);
-        }
-      }
+      pose(plant);
     });
     previousPhase = phase;
     initial = false;
-    live.needsUpdate = true;
-    geo.computeVertexNormals();
+    refresh();
     return settling;
   }
-  return { mesh, grow, toggle };
+  return { mesh, plants, grow, toggle, snap };
 }
 
 type Frame<C extends T.Camera> = {
@@ -416,6 +446,32 @@ type Frame<C extends T.Camera> = {
   angle: number;
 };
 
+/** Shows a short message. `wish` also sends a shooting star across the sky. */
+export type Say = (message: string, wish?: boolean) => void;
+
+/** Flowers a visitor keeps open, saved in their own browser. */
+type Memory = {
+  /** Change the key when plants are added or reordered. */
+  key: string;
+  stops: number;
+  stopOf: (root: T.Vector3) => number;
+};
+function recall(key: string): number[] {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+}
+function remember(key: string, kept: number[]) {
+  try {
+    localStorage.setItem(key, JSON.stringify(kept));
+  } catch {
+    // Storage can be blocked. The flowers then last until the page closes.
+  }
+}
+
 export function mountScene<
   C extends T.OrthographicCamera | T.PerspectiveCamera,
 >(
@@ -427,7 +483,13 @@ export function mountScene<
     compose: (kit: Kit) => void;
     place: (frame: Frame<C>) => void;
     fog?: T.Fog;
+    memory?: Memory;
+    /** An animal that can be tapped. `place` decides where it sits. */
+    guest?: { mesh: T.Mesh<T.BufferGeometry, T.Material>; found: string };
+    /** How far night has turned to dawn at a station, 0–1. */
+    dawn?: (station: number) => number;
   },
+  say: Say = () => {},
 ) {
   const renderer = new T.WebGLRenderer({
     canvas,
@@ -435,13 +497,20 @@ export function mountScene<
     antialias: true,
   });
   const scene = new T.Scene(),
-    { mesh, grow, toggle } = garden(options.compose);
+    { mesh, plants, grow, toggle, snap } = garden(options.compose);
+  const { memory, guest, dawn } = options;
+  if (memory)
+    for (const i of recall(memory.key))
+      if (plants[i]?.petals.length) plants[i].kept = true;
   const key = new T.DirectionalLight(0xfff2da, 2.42);
   key.position.set(-4, 6, 3);
   const rim = new T.DirectionalLight(0xffc584, 3.8);
   rim.position.set(3, 3, -4);
   scene.add(mesh, key, rim, new T.HemisphereLight(0xe2fbff, 0xff99cb, 1.22));
+  if (guest) scene.add(guest.mesh);
   if (options.fog) scene.fog = options.fog;
+  const night = { key: key.color.clone(), fog: options.fog?.color.clone() };
+  const firstLight = { key: color("#ffb27a"), fog: color("#a04f55") };
   const { camera } = options;
 
   let angle = 0,
@@ -458,6 +527,14 @@ export function mountScene<
     const scroll = Math.max(0, window.scrollY);
     if (!paused())
       t = Math.min(1, scroll / Math.max(1, page.offsetHeight - h));
+    const station = stations.read(paused());
+    if (dawn) {
+      const light = dawn(station);
+      key.color.lerpColors(night.key, firstLight.key, light);
+      if (night.fog)
+        options.fog!.color.lerpColors(night.fog, firstLight.fog, light);
+      layer.style.setProperty("--dawn", light.toFixed(3));
+    }
     options.place({
       camera,
       mesh,
@@ -465,7 +542,7 @@ export function mountScene<
       h,
       portrait,
       t,
-      station: stations.read(paused()),
+      station,
       names: stations.names,
       angle,
     });
@@ -490,17 +567,31 @@ export function mountScene<
   const motion = new MutationObserver(requestDraw);
   motion.observe(page, { attributes: true, attributeFilter: ["class"] });
   window.addEventListener("scroll", requestDraw, { passive: true });
+  if (paused()) {
+    const kept = plants.filter((plant) => plant.kept);
+    if (kept.length) snap(kept);
+  }
   draw();
+  const kept = () =>
+    plants.flatMap((plant, i) => (plant.kept ? [i] : []));
   return {
     tap(x: number, y: number) {
-      if (paused()) return;
       const ray = new T.Raycaster();
       ray.setFromCamera(new T.Vector2(x * 2 - 1, 1 - y * 2), camera);
-      const hit = ray.intersectObject(mesh)[0];
-      if (hit?.faceIndex != null) {
-        toggle(hit.faceIndex);
-        requestDraw();
-      }
+      const hit = ray.intersectObjects(guest ? [mesh, guest.mesh] : [mesh])[0];
+      if (hit?.faceIndex == null) return;
+      if (hit.object === guest?.mesh) return say(guest.found);
+      const plant = toggle(hit.faceIndex);
+      if (!plant) return;
+      if (paused()) snap([plant]);
+      requestDraw();
+      if (!memory) return;
+      const list = kept();
+      remember(memory.key, list);
+      const stops = new Set(list.map((i) => memory.stopOf(plants[i]!.root)));
+      if (stops.size === memory.stops && plant.kept)
+        say("Every stop is in bloom. Make a wish.", true);
+      else say(`${stops.size} of ${memory.stops} stops in bloom`);
     },
     turn(next: number) {
       angle = next;
@@ -513,6 +604,8 @@ export function mountScene<
       cancelAnimationFrame(frame);
       mesh.geometry.dispose();
       mesh.material.dispose();
+      guest?.mesh.geometry.dispose();
+      guest?.mesh.material.dispose();
       renderer.dispose();
     },
   };
@@ -522,6 +615,7 @@ export function mountDesert(
   canvas: HTMLCanvasElement,
   layer: HTMLElement,
   paused: () => boolean,
+  say?: Say,
 ) {
   return mountScene(canvas, layer, paused, {
     camera: new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 70),
@@ -559,5 +653,5 @@ export function mountDesert(
       camera.lookAt(0, 0, 0);
       mesh.rotation.y = angle;
     },
-  });
+  }, say);
 }

@@ -1,4 +1,18 @@
+export interface Chapter {
+  title: string;
+  text: string[];
+  /** A screenshot at 1.4:1, set into a stone. */
+  image?: { src: string; alt: string };
+  /** A command shown on its own line. */
+  code?: string;
+}
+
 export interface Project {
+  /** The page lives at /work/<slug>. */
+  slug: "codegenerato" | "tally" | "gaia";
+  intro: string;
+  chapters: Chapter[];
+  builtWith: string[];
   index: string;
   title: string;
   blurb: string;
@@ -16,6 +30,40 @@ export interface Project {
 
 export const PROJECTS: Project[] = [
   {
+    slug: "codegenerato",
+    intro:
+      "More than twenty small tools for the jobs that interrupt a developer’s day.",
+    chapters: [
+      {
+        title: "Everything in the tab",
+        text: [
+          "Check some JSON, read a token, turn a timestamp into a date, make a QR code. Each tool opens straight away and does one job.",
+          "The tools run in your browser. What you paste in stays on your device.",
+        ],
+        image: {
+          src: "/work/codegenerato-wide.jpg",
+          alt: "The CodeGenerato.rs homepage, with a QR code generator and a list of featured tools",
+        },
+      },
+      {
+        title: "SQL for a JSON file",
+        text: [
+          "The JSON SQL Analyzer is the most ambitious tool here. Drop in a large log and question it with SQL.",
+          "There’s no server doing the work. The page loads DuckDB, a full analytical database, as WebAssembly. A slow query can be cancelled halfway through.",
+        ],
+        image: {
+          src: "/work/codegenerato-sql.jpg",
+          alt: "The JSON SQL Analyzer in CodeGenerato.rs",
+        },
+      },
+      {
+        title: "Built with",
+        text: [
+          "SolidStart renders the pages, so each tool has its own address that search engines can read.",
+        ],
+      },
+    ],
+    builtWith: ["SolidStart", "TypeScript", "Tailwind CSS", "DuckDB Wasm"],
     index: "01",
     title: "CodeGenerato.rs",
     blurb:
@@ -29,6 +77,39 @@ export const PROJECTS: Project[] = [
     art: "wave",
   },
   {
+    slug: "tally",
+    intro: "One shopping list for the whole household, kept in sync as you shop.",
+    chapters: [
+      {
+        title: "Who’s getting the milk?",
+        text: [
+          "Share a list with the people you live with. When someone ticks off the milk, it’s ticked off for everyone.",
+          "Loyalty cards and a simple budget sit next to the list, because you need all three at the till.",
+        ],
+        image: {
+          src: "/work/tally-wide.jpg",
+          alt: "The tally homepage, showing a shared shopping list with two people on it",
+        },
+      },
+      {
+        title: "No signal, no problem",
+        text: [
+          "Phones often lose signal in a shop. So tally saves each change on your phone first and shows it at once.",
+          "Changes made offline wait in a queue and send when you’re back online. If two people edit the same item, the newest change wins.",
+        ],
+        image: {
+          src: "/work/tally-features.jpg",
+          alt: "tally’s overview of shared lists, loyalty cards and budget",
+        },
+      },
+      {
+        title: "Built with",
+        text: [
+          "The app is written in Vue and Ionic. A small Rust service passes live updates to everyone on a list.",
+        ],
+      },
+    ],
+    builtWith: ["Vue", "Ionic", "TypeScript", "Supabase", "Rust"],
     index: "02",
     title: "tally",
     blurb:
@@ -42,6 +123,42 @@ export const PROJECTS: Project[] = [
     art: "fold",
   },
   {
+    slug: "gaia",
+    intro:
+      "A small, self-hosted home for passwords and API keys. It’s open source.",
+    chapters: [
+      {
+        title: "Between .env and Vault",
+        text: [
+          "A .env file is easy to commit by accident. HashiCorp Vault is a lot to run for one small web app.",
+          "Gaia sits between them: a single program on your own server, with one encrypted database file.",
+        ],
+        image: {
+          src: "/work/gaia-wide.jpg",
+          alt: "Gaia’s start screen in a terminal, with a green globe",
+        },
+      },
+      {
+        title: "Locked by default",
+        text: [
+          "Gaia starts locked and stays that way until you enter the passphrase. Only then is the key held in memory.",
+          "Every app connects with its own certificate and can read only its own secrets, plus a shared space. Revoke an app and its next request is refused.",
+        ],
+        image: {
+          src: "/work/gaia-records.jpg",
+          alt: "Gaia’s terminal interface, listing the secrets that belong to one app",
+        },
+      },
+      {
+        title: "Nothing left on disk",
+        text: [
+          "One command starts your app with the shared secrets already in its environment. For an app’s own secrets there are Go, TypeScript and Rust libraries.",
+          "It has limits. Someone with root access to an unlocked server can still get in, and the README says so.",
+        ],
+        code: "gaia exec -- node server.js",
+      },
+    ],
+    builtWith: ["Go", "gRPC", "Mutual TLS", "BoltDB", "AES-256-GCM"],
     index: "03",
     title: "Gaia",
     blurb:
@@ -50,7 +167,6 @@ export const PROJECTS: Project[] = [
     preview: "/work/gaia.png",
     detail: "/work/gaia-detail.jpg",
     wide: "/work/gaia-wide.jpg",
-    animation: "/work/gaia.gif",
     href: "https://github.com/stain-win/gaia",
     action: "View on GitHub",
     art: "orbit",

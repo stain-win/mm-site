@@ -5,8 +5,15 @@ export default defineConfig({
   server: {
     prerender: {
       crawlLinks: true,
-      // Only the homepage goes live. The earlier versions still open in the dev server.
-      routes: ["/"]
+      // The earlier homepages still open in the dev server but don't go live.
+      // Firebase serves /404.html for any address that doesn't exist.
+      routes: [
+        "/",
+        "/work/codegenerato",
+        "/work/tally",
+        "/work/gaia",
+        "/404.html"
+      ]
     }
   },
   vite: {

@@ -1,12 +1,19 @@
 import * as T from "three";
-import { mountScene, oasis, shift, type Kit } from "./desert";
+import { mountScene, oasis, shift, type Kit, type Say } from "./desert";
+import { fox } from "./fox";
 
 const V = T.Vector3;
-// Distance along the path. The first leg is long to keep the opening sky clear.
-const STOPS = [0, 22, 34, 46, 58, 70];
-// Which side of the path each stop's plants grow on. The copy takes the other.
-const SIDE = [1, -1, 1, -1, 1, 1];
-const REACH = [3.7, 2.7, 2.6, 2.7, 2.5, 3];
+
+type Stop = {
+  /** Distance along the path. */
+  at: number;
+  /** Which side of the path the plants grow on. The copy takes the other. */
+  side: 1 | -1;
+  reach: number;
+  plant: (kit: Kit) => void;
+  /** Where the fox sits: across and along from the plants, then its turn. */
+  fox: [number, number, number];
+};
 
 function ground({ face, rock, random }: Kit) {
   const columns = 22,
@@ -121,48 +128,126 @@ function lone({ column, rock, rosette }: Kit) {
   rock(0.35, 0.18, 0.95, 0.38, "#f73568");
   rosette(new V(-0.35, 0.1, 1.2), 0.62);
 }
-function landscape(kit: Kit) {
-  // The oasis goes first: its tallest stem has its own growth range.
-  oasis(shift(kit, SIDE[0]! * REACH[0]!, 0));
-  [pipes, family, vault, lone].forEach((plant, i) =>
-    plant(shift(kit, SIDE[i + 1]! * REACH[i + 1]!, -STOPS[i + 1]!)),
-  );
-  const last = shift(kit, SIDE[5]! * REACH[5]!, -STOPS[5]!);
-  pipes(last);
-  vault(shift(last, 2.6, -2));
-  family(shift(last, -1.2, 2.2));
-  ground(kit);
+function grove(kit: Kit) {
+  pipes(kit);
+  vault(shift(kit, 2.6, -2));
+  family(shift(kit, -1.2, 2.2));
 }
 
-export function mountTrail(
-  canvas: HTMLCanvasElement,
-  layer: HTMLElement,
-  paused: () => boolean,
-) {
-  return mountScene(canvas, layer, paused, {
-    camera: new T.PerspectiveCamera(38, 1, 0.1, 80),
-    compose: landscape,
-    fog: new T.Fog("#154b45", 11, 40),
-    place({ camera, w, h, portrait, station, angle }) {
-      const from = Math.min(SIDE.length - 1, Math.floor(station)),
-        to = Math.min(SIDE.length - 1, from + 1),
-        f = station - from;
-      const mix = (list: number[]) =>
-        T.MathUtils.lerp(list[from]!, list[to]!, f);
-      const side = mix(SIDE);
-      const walking = Math.sin(f * Math.PI);
-      camera.aspect = w / h;
-      camera.fov = portrait ? 46 : 38;
-      // Step off the path away from the plants, with a slight footfall.
-      camera.position.set(
-        portrait ? side * 1.7 : -side * 0.35,
-        1.55 + Math.sin(f * Math.PI * 6) * 0.045 * walking,
-        (portrait ? 13.4 : 10.2) - mix(STOPS),
-      );
-      camera.rotation.set(0, -angle * 0.35 - side * 0.03, 0);
-      // Shift the lens rather than tilt it, so the stems stay upright.
-      const horizon = portrait ? 0.36 : 0.27;
-      camera.setViewOffset(w, h, 0, -h * horizon, w, h);
-    },
-  });
+// The first leg is long to keep the opening sky clear. The oasis goes first:
+// its tallest stem has its own growth range.
+const HOME: Stop[] = [
+  { at: 0, side: 1, reach: 3.7, plant: oasis, fox: [-3.5, 0.9, 0.35] },
+  { at: 22, side: -1, reach: 2.7, plant: pipes, fox: [1.9, 0.4, -0.5] },
+  { at: 34, side: 1, reach: 2.6, plant: family, fox: [-2.2, 0.9, 0.5] },
+  { at: 46, side: -1, reach: 2.7, plant: vault, fox: [2.3, 0.7, 0.3] },
+  { at: 58, side: 1, reach: 2.5, plant: lone, fox: [-1.5, 0.5, 0.6] },
+  { at: 70, side: 1, reach: 3, plant: grove, fox: [-3.3, 1.7, 0.5] },
+];
+
+/** A project's page: its own planting at both ends, the others in between. */
+const chapters = (
+  own: Stop["plant"],
+  second: Stop["plant"],
+  third: Stop["plant"],
+): Stop[] => [
+  { at: 0, side: 1, reach: 3, plant: own, fox: [-2.5, 0.6, 0.35] },
+  { at: 20, side: -1, reach: 2.6, plant: second, fox: [1.8, 0.7, -0.5] },
+  { at: 32, side: 1, reach: 2.6, plant: third, fox: [-1.9, 0.8, 0.5] },
+  { at: 44, side: -1, reach: 2.6, plant: lone, fox: [1.7, 0.6, 0.2] },
+  { at: 56, side: 1, reach: 3, plant: own, fox: [-1.9, 1.5, 0.4] },
+];
+
+const PROJECT_STOPS = {
+  codegenerato: chapters(pipes, vault, family),
+  tally: chapters(family, pipes, vault),
+  gaia: chapters(vault, family, pipes),
+};
+
+function walk(stops: Stop[], home = false) {
+  return (
+    canvas: HTMLCanvasElement,
+    layer: HTMLElement,
+    paused: () => boolean,
+    say?: Say,
+  ) => {
+    const guest = fox();
+    return mountScene(
+      canvas,
+      layer,
+      paused,
+      {
+        camera: new T.PerspectiveCamera(38, 1, 0.1, 80),
+        compose(kit) {
+          for (const { side, reach, at, plant } of stops)
+            plant(shift(kit, side * reach, -at));
+          ground(kit);
+        },
+        fog: new T.Fog("#154b45", 11, 40),
+        guest: { mesh: guest, found: "You found the fox." },
+        memory: home
+          ? {
+              key: "desert-garden-1",
+              stops: stops.length,
+              stopOf(root) {
+                const away = stops.map((stop) => Math.abs(root.z + stop.at));
+                return away.indexOf(Math.min(...away));
+              },
+            }
+          : undefined,
+        // Night holds through the work, then lifts towards the last stop.
+        dawn: home
+          ? (station) => T.MathUtils.smoothstep(station, 2.6, stops.length - 1)
+          : undefined,
+        place({ camera, w, h, portrait, station, angle }) {
+          const last = stops.length - 1;
+          const from = Math.min(last, Math.floor(station)),
+            to = Math.min(last, from + 1),
+            f = station - from;
+          const mix = (key: "at" | "side") =>
+            T.MathUtils.lerp(stops[from]![key], stops[to]![key], f);
+          const side = mix("side");
+          const walking = Math.sin(f * Math.PI);
+          camera.aspect = w / h;
+          camera.fov = portrait ? 46 : 38;
+          // Step off the path away from the plants, with a slight footfall.
+          camera.position.set(
+            portrait ? side * 1.7 : -side * 0.35,
+            1.55 + Math.sin(f * Math.PI * 6) * 0.045 * walking,
+            (portrait ? 13.4 : 10.2) - mix("at"),
+          );
+          camera.rotation.set(0, -angle * 0.35 - side * 0.03, 0);
+          // Shift the lens rather than tilt it, so the stems stay upright.
+          const horizon = portrait ? 0.36 : 0.27;
+          camera.setViewOffset(w, h, 0, -h * horizon, w, h);
+
+          // One fox for the whole path. It slips away while the visitor walks and
+          // is already waiting at the next stop.
+          const stop = stops[Math.round(station)] ?? stops[last]!;
+          const [across, along, turn] = stop.fox;
+          guest.position.set(
+            stop.side * stop.reach + across,
+            -0.06,
+            along - stop.at,
+          );
+          guest.rotation.y = turn;
+          guest.scale.setScalar(
+            Math.max(
+              0.001,
+              T.MathUtils.smoothstep(Math.abs(f - 0.5), 0.3, 0.46),
+            ),
+          );
+        },
+      },
+      say,
+    );
+  };
 }
+
+export const mountTrail = walk(HOME, true);
+export const mountProject = (slug: keyof typeof PROJECT_STOPS) =>
+  walk(PROJECT_STOPS[slug]);
+/** The 404 page: a single plant and a long way back. */
+export const mountLost = walk([
+  { at: 0, side: 1, reach: 2.6, plant: lone, fox: [-1.7, 0.9, 0.35] },
+]);

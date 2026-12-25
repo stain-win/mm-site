@@ -21,7 +21,21 @@ The plants, their spacing and the camera live in [trail.ts](src/lib/trail.ts). T
 
 ## Interaction
 
-The walk rests near each stop and moves between them. Dragging looks around. Tapping a cactus toggles its flower. While paused, or with reduced motion enabled, the camera cuts from stop to stop. `public/trail.png` stands in for the scene until it loads.
+The walk rests near each stop and moves between them. Dragging looks around. While paused, or with reduced motion enabled, the camera cuts from stop to stop. `public/trail.png` stands in for the scene until it loads.
+
+Tapping a cactus keeps its flower open and a little larger. Tapping it again lets it close. The choice is saved in the visitor's own browser (`localStorage`, key `desert-garden-1`; change the key when plants are added or reordered). With one flower kept at each of the six stops, a shooting star crosses the sky.
+
+A fox waits at every stop and slips away while the visitor walks. It never moves while copy is being read. The speaker button plays wind and crickets, made with [Web Audio](src/lib/night-sound.ts). Sound is always off until the visitor asks for it, and stops when the tab is hidden.
+
+## Night to dawn
+
+The walk starts at night. From Gaia onwards the horizon warms, reaching first light at Contact. Only the horizon changes: the top of the sky stays dark so the copy keeps its contrast. The colors come from the sand, rocks and `--sun`.
+
+## Project pages
+
+`/work/codegenerato`, `/work/tally` and `/work/gaia` use the same walk with the project's own planting at both ends. Copy lives in [projects.ts](src/lib/projects.ts) and must be checkable against the project itself. `<slug>-scene.png` stands in while the scene loads and `<slug>-og.jpg` is the social card.
+
+The 404 page has a single plant, the fox and a link home. The build writes it to `404.html`, which Firebase serves for unknown addresses.
 
 ## Logo
 
