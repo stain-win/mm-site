@@ -1,0 +1,76 @@
+/* Work: each project is set into a cut stone, with its name on open sky. */
+.cut-stones {
+  padding: clamp(56px, 7vw, 118px) 0 0;
+}
+.cut-stones h2 {
+  width: fit-content;
+}
+#oasis .cut-stones a {
+  --column: 41vw;
+  display: grid;
+  grid-template-columns: 1.14fr 1fr;
+  align-items: center;
+  gap: 5vw;
+  min-height: 100svh;
+  margin-inline: -2vw 0;
+  pointer-events: none;
+}
+#oasis .cut-stones a:hover {
+  color: inherit;
+}
+.cut-stones a > * {
+  pointer-events: auto;
+}
+#oasis .cut-stones a:nth-of-type(even) {
+  grid-template-columns: 1fr 1.14fr;
+  margin-inline: 0 -2vw;
+}
+.cut-stones a:nth-of-type(even) .stone {
+  order: 1;
+}
+
+/* About: no frame, just open sky. */
+.clearing {
+  display: flex;
+  align-items: center;
+  min-height: 105svh;
+  padding-bottom: 16svh;
+}
+#oasis .clearing .night {
+  width: min(48vw, 800px);
+}
+/* The dunes scroll in below About, then hold as the ground under Contact. */
+.dunes {
+  position: sticky;
+  top: 79svh;
+  z-index: -1;
+  width: max(100vw, 1000px);
+  height: 21svh;
+  margin: 0 calc(50% - max(50vw, 500px)) -21svh;
+}
+
+/* Phones: copy on the sky, stone resting among the cacti below it. */
+@media (max-width: 800px), (max-width: 1024px) and (orientation: portrait) {
+  .cut-stones {
+    padding-top: 8svh;
+  }
+  #oasis .cut-stones a,
+  #oasis .cut-stones a:nth-of-type(even) {
+    --column: 86vw;
+    grid-template-columns: 1fr;
+    align-content: center;
+    gap: 7vw;
+    margin: 0 0 22svh;
+  }
+  .cut-stones a .stone {
+    order: 1;
+    width: min(100%, 62svh);
+    margin-inline: auto;
+  }
+  #oasis .clearing .night {
+    width: 100%;
+  }
+  .clearing {
+    align-items: flex-start;
+  }
+}

@@ -1,0 +1,271 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #191512;
+  --color-ink-2: #221d19;
+  --color-bone: #ece8e1;
+  --color-ash: #97907f;
+  --color-signal: #ff3b2e;
+  --color-line: rgb(236 232 225 / 0.16);
+
+  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
+  --font-body: "Switzer", "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Gambetta", Georgia, "Times New Roman", serif;
+  --font-mono: "SF Mono", ui-monospace, "Cascadia Mono", Menlo, monospace;
+
+  --tracking-tightest: -0.04em;
+}
+
+html {
+  background: var(--color-ink);
+  color-scheme: dark;
+  scroll-padding-top: 5.5rem;
+  overflow-x: clip;
+}
+
+body {
+  font-family: var(--font-body);
+  font-feature-settings: "ss01" on;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--color-signal);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 3px;
+}
+
+/* Film-grain overlay for atmosphere */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: -50%;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain-shift 0.9s steps(4) infinite;
+}
+
+@keyframes grain-shift {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-2%, 3%); }
+  50% { transform: translate(3%, -2%); }
+  75% { transform: translate(-3%, -3%); }
+  100% { transform: translate(2%, 2%); }
+}
+
+/* Hollow display type — hairline outline used for backdrop words */
+.text-hollow {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--color-line);
+}
+
+/* Typographic glyph field: outlined specimen glyphs that light up under
+   the cursor and flicker ambiently. Depth comes from three layers with
+   per-layer blur and parallax; fill/stroke are driven inline by JS. */
+.glyph-layer {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.glyph-field span {
+  position: absolute;
+  translate: -50% -50%;
+  font-family: var(--font-display);
+  font-weight: 500;
+  color: transparent;
+  transition: color 0.45s ease, scale 0.45s ease;
+  user-select: none;
+}
+
+/* Interactive specimen weight slider */
+.specimen-range {
+  appearance: none;
+  -webkit-appearance: none;
+  /* 44px tall hit area for touch; the visible track is a 2px center line */
+  height: 44px;
+  background: linear-gradient(var(--color-line), var(--color-line)) center / 100% 2px
+    no-repeat;
+  cursor: ew-resize;
+}
+
+.specimen-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 28px;
+  background: var(--color-signal);
+  border: none;
+  cursor: ew-resize;
+}
+
+.specimen-range::-moz-range-thumb {
+  width: 14px;
+  height: 28px;
+  border: none;
+  border-radius: 0;
+  background: var(--color-signal);
+  cursor: ew-resize;
+}
+
+.specimen-range::-moz-range-track {
+  height: 2px;
+  background: var(--color-line);
+  border-radius: 9999px;
+}
+
+/* Scrim anchoring the hero copy: lifts the small text off the glyph field */
+.hero-scrim {
+  background: radial-gradient(
+    68% 56% at 50% 50%,
+    rgb(25 21 18 / 0.95) 0%,
+    rgb(25 21 18 / 0.6) 42%,
+    transparent 72%
+  );
+}
+
+/* Elements animated by GSAP start hidden only when JS is on (SEO / no-JS safe) */
+html.js [data-reveal] {
+  opacity: 0;
+}
+
+html.js .hero-ch {
+  transform: translateY(115%);
+}
+
+.hero-ch {
+  display: inline-block;
+}
+
+.hero-line {
+  display: block;
+  overflow: clip;
+  padding-block: 0.04em;
+}
+
+/* The leading edge of each reveal follows the direction of the spread. */
+.work-art .art-bg {
+  mask-image: radial-gradient(ellipse 20% 32%, rgb(0 0 0 / .15), black);
+  transition: scale 0.7s cubic-bezier(0.25, 0.5, 0.2, 1);
+}
+
+.work-art[data-preview="open"] .art-bg { scale: 1.1; }
+
+.project-preview {
+  background: var(--color-ink-2);
+  clip-path: polygon(0 0, 0 0, -18% 100%, 0 100%);
+  transition: clip-path .65s cubic-bezier(.22,.68,.22,1);
+}
+
+.work-art[data-flip="true"] .project-preview {
+  clip-path: polygon(100% 0, 100% 0, 100% 100%, 118% 100%);
+}
+
+.work-art[data-preview="open"] .project-preview {
+  clip-path: polygon(-18% 0, 118% 0, 100% 100%, 0 100%);
+}
+
+.project-preview img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  scale: 1.035;
+  transition: scale .8s cubic-bezier(.22,.68,.22,1);
+}
+
+.work-art[data-preview="open"] img { scale: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .grain::after {
+    animation: none;
+  }
+  .glyph-field span {
+    transition: none;
+  }
+  html.js [data-reveal],
+  html.js .hero-ch {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.meta {
+  font: 11px/1.5 var(--font-mono);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+nav a, .poster-foot a, footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  transition: color .25s;
+}
+
+nav a:hover, .poster-foot a:hover { color: var(--color-signal); }
+.poster { padding-block: 100px clamp(2rem, 5svh, 4rem); }
+.composition { padding-block: 4rem; }
+.composition h1 { font-weight: 520; line-height: .88; }
+.hero-line {
+  white-space: nowrap;
+  padding-block: .12em;
+  margin-block: -.08em;
+}
+.hero-line:last-child { text-align: right; padding-right: .04em; }
+.annotation {
+  top: calc(50% - min(10vw, 9rem));
+  rotate: -6deg;
+  font-size: clamp(1.2rem, 2.45vw, 2.35rem);
+  line-height: 1.1;
+}
+.annotation svg { position: absolute; width: 35%; left: -27%; top: 93%; }
+.press-mark {
+  top: 52%;
+  left: 4%;
+  width: min(13vw, 12rem);
+  color: var(--color-ash);
+}
+.poster-foot a {
+  justify-content: space-between;
+  white-space: nowrap;
+  gap: clamp(.5rem, 2vw, 2rem);
+  font: 500 clamp(1rem, 1.65vw, 1.65rem)/1.2 var(--font-display);
+  letter-spacing: -.03em;
+  border-bottom: 1px solid;
+}
+.poster-foot a span { font-size: 1.3em; transition: translate .25s; }
+.poster-foot a:hover span { translate: 0 3px; }
+.poster-foot a:last-child:hover span { translate: 3px -3px; }
+
+@media (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) {
+  .composition { padding-block: 9rem; }
+  .annotation { top: 1rem; font-size: 2rem; }
+  .press-mark { top: auto; bottom: 0; left: 0; width: 8rem; }
+  .hero-line { font-size: 15vw; }
+  .poster-foot a { font-size: 1.35rem; }
+}
+@media (max-width: 767px) {
+  .composition { padding-block: 7rem; }
+  .annotation { top: .5rem; font-size: clamp(1.15rem, 5.5vw, 1.4rem); }
+  .press-mark { top: auto; bottom: 1rem; left: 0; width: 5rem; }
+  .hero-line { font-size: 16vw; }
+  .poster-foot a { font-size: clamp(.95rem, 4.5vw, 1.3rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .work-art .art-bg, .work-art .project-preview, .work-art img,
+  .work-art span { transition: none; }
+  .work-art[data-preview="open"] .art-bg { scale: 1; }
+  .poster-foot a span { transition: none; }
+}

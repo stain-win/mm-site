@@ -1,0 +1,162 @@
+import { Title } from "@solidjs/meta";
+import {
+  For,
+  createSignal,
+  onCleanup,
+  onMount,
+  type JSX,
+} from "solid-js";
+import CactusViewer from "./CactusViewer";
+import Mark from "./Mark";
+import type { mountDesert } from "~/lib/desert";
+import "./desert-shell.css";
+
+export const TITLE = "Miroslav Mitrović — Web Developer in Belgrade";
+
+/** Hero, navigation, contact and the fixed 3D scene behind them. */
+export default function DesertShell(props: {
+  poster: string;
+  alt: string;
+  hint: string;
+  scene: () => Promise<typeof mountDesert>;
+  /** The poster fills the screen instead of standing on the right. */
+  panorama?: boolean;
+  /** Sits between the page and the footer. */
+  ground?: JSX.Element;
+  children: (paused: () => boolean) => JSX.Element;
+}) {
+  const [paused, setPaused] = createSignal(true);
+  let layer!: HTMLDivElement;
+  onMount(() => {
+    const media = matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setPaused(media.matches);
+    sync();
+    const updateHint = () => {
+      layer.classList.toggle("reading", window.scrollY > innerHeight * 0.15);
+    };
+    updateHint();
+    window.addEventListener("scroll", updateHint, { passive: true });
+    window.addEventListener("resize", updateHint);
+    onCleanup(() => {
+      window.removeEventListener("scroll", updateHint);
+      window.removeEventListener("resize", updateHint);
+    });
+    media.addEventListener("change", sync);
+    onCleanup(() => media.removeEventListener("change", sync));
+  });
+  return (
+    <div id="oasis" classList={{ paused: paused() }}>
+      <div
+        class="diorama"
+        classList={{ panorama: props.panorama }}
+        ref={layer}
+      >
+        <CactusViewer
+          class="desert-view"
+          hint={paused() ? "Drag to rotate" : props.hint}
+          poster={props.poster}
+          alt={props.alt}
+          load={async () => {
+            const mount = await props.scene();
+            return (canvas) => mount(canvas, layer, paused);
+          }}
+        />
+        <div class="sparkles" aria-hidden="true">
+          <For
+            each={[
+              [57, 14],
+              [93, 26],
+              [85, 43],
+              [70, 55],
+              [54, 68],
+              [96, 77],
+              [79, 10],
+              [65, 87],
+            ]}
+          >
+            {([x, y], i) => (
+              <i
+                style={{
+                  left: x + "%",
+                  top: y + "%",
+                  width: 7 + ((i() * 7) % 12) + "px",
+                  "animation-delay": -i() * 1.73 + "s",
+                  "animation-duration": 3.4 + (i() % 4) * 0.65 + "s",
+                }}
+              />
+            )}
+          </For>
+        </div>
+      </div>
+      <Title>{TITLE}</Title>
+      <header>
+        <a href="#oasis" aria-label="Miroslav Mitrović home">
+          <Mark />
+        </a>
+        <nav aria-label="Primary">
+          <a href="#selected">Work</a>
+          <a href="#bio">About</a>
+          <a href="#contact-me">Contact ↗</a>
+          <button
+            class="motion-switch"
+            aria-label={
+              paused() ? "Play background motion" : "Pause background motion"
+            }
+            title={
+              paused() ? "Play background motion" : "Pause background motion"
+            }
+            onClick={() => setPaused(!paused())}
+          >
+            <svg
+              viewBox="0 0 20 20"
+              width="16"
+              aria-hidden="true"
+              fill="currentColor"
+            >
+              <path
+                d={
+                  paused() ? "M5 2L18 10L5 18Z" : "M4 3H8V17H4ZM12 3H16V17H12Z"
+                }
+              />
+            </svg>
+          </button>
+        </nav>
+      </header>
+      <main>
+        <section class="desert-cover" data-station="right">
+          <div>
+            <h1>
+              Miroslav
+              <br />
+              Mitrović<span>.</span>
+            </h1>
+            <p>
+              I’m a <em>web developer</em> in Belgrade, Serbia. <br />I build
+              sites and apps with a focus on <em>type, motion and 3D.</em>
+            </p>
+            <a href="#selected">
+              Selected work <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+        </section>
+        {props.children(paused)}
+      </main>
+      {props.ground}
+      <footer id="contact-me" data-station="right">
+        <Mark />
+        <h2>
+          Get in <em>touch</em>
+          <span>.</span>
+        </h2>
+        <a href="mailto:hello@miroslavmitrovic.rs">
+          hello@miroslavmitrovic.rs ↗
+        </a>
+        <div>
+          <a href="https://github.com/miroslavmitrovic">GitHub ↗</a>
+          <a href="https://www.linkedin.com/in/miroslavmitrovic">LinkedIn ↗</a>
+          <a href="#oasis">Back to top ↑</a>
+        </div>
+      </footer>
+    </div>
+  );
+}
