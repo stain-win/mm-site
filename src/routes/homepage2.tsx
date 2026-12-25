@@ -106,8 +106,8 @@ export default function BotanicalHome() {
             hello@miroslavmitrovic.rs ↗
           </a>
           <div>
-            <a href="https://github.com/miroslavmitrovic">GitHub ↗</a>
-            <a href="https://www.linkedin.com/in/miroslavmitrovic">
+            <a href="https://github.com/stain-win">GitHub ↗</a>
+            <a href="https://www.linkedin.com/in/miroslav-mitrovi%C4%87-573a0529/">
               LinkedIn ↗
             </a>
             <a href="#garden">Back to top ↑</a>
