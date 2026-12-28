@@ -449,6 +449,18 @@ type Frame<C extends T.Camera> = {
 /** Shows a short message. `wish` also sends a shooting star across the sky. */
 export type Say = (message: string, wish?: boolean) => void;
 
+type Guest = {
+  root: T.Object3D;
+  /** What to say when it is tapped. */
+  found: string;
+  greet: () => void;
+  /** Returns the seconds until it next needs a frame, 0 for right away. */
+  update: (dt: number, target?: T.Vector3) => number;
+  dispose: () => void;
+};
+/** How long the guest stays interested in a pointer that stopped, in ms. */
+const INTEREST = 4500;
+
 /** Flowers a visitor keeps open, saved in their own browser. */
 type Memory = {
   /** Change the key when plants are added or reordered. */
@@ -485,7 +497,7 @@ export function mountScene<
     fog?: T.Fog;
     memory?: Memory;
     /** An animal that can be tapped. `place` decides where it sits. */
-    guest?: { mesh: T.Mesh<T.BufferGeometry, T.Material>; found: string };
+    guest?: Guest;
     /** How far night has turned to dawn at a station, 0–1. */
     dawn?: (station: number) => number;
   },
@@ -507,7 +519,7 @@ export function mountScene<
   const rim = new T.DirectionalLight(0xffc584, 3.8);
   rim.position.set(3, 3, -4);
   scene.add(mesh, key, rim, new T.HemisphereLight(0xe2fbff, 0xff99cb, 1.22));
-  if (guest) scene.add(guest.mesh);
+  if (guest) scene.add(guest.root);
   if (options.fog) scene.fog = options.fog;
   const night = { key: key.color.clone(), fog: options.fog?.color.clone() };
   const firstLight = { key: color("#ffb27a"), fog: color("#a04f55") };
@@ -519,8 +531,17 @@ export function mountScene<
   const page = layer.parentElement!;
   const stations = stationTracker(page);
   let previous = performance.now();
+  /** Whether more than the guest needs drawing. */
+  let stirred = true;
+  let nap = 0;
+  const pointer = new T.Vector2(),
+    ray = new T.Raycaster(),
+    gaze = new V();
+  let pointed = -Infinity;
   const draw = () => {
     frame = 0;
+    const garden = stirred;
+    stirred = false;
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     const portrait = w <= 800 || (w <= 1024 && w <= h);
@@ -548,15 +569,53 @@ export function mountScene<
     });
     const now = performance.now();
     // Even a short drag moves several buds through their opening phase.
-    if (!paused() && grow(4 * angle + 15 * t, Math.min(40, now - previous)))
-      requestDraw();
+    const dt = Math.min(40, now - previous);
+    if (garden && !paused() && grow(4 * angle + 15 * t, dt)) requestDraw();
+    const before = previous;
     previous = now;
     camera.updateProjectionMatrix();
+    if (guest && !paused()) {
+      let target: T.Vector3 | undefined;
+      if (now - pointed < INTEREST) {
+        // A point under the pointer, a little nearer than the guest.
+        camera.updateMatrixWorld();
+        ray.setFromCamera(pointer, camera);
+        const away = camera.position.distanceTo(guest.root.position);
+        target = ray.ray.at(away * 0.75, gaze);
+      }
+      const rest = guest.update((now - before) / 1000, target);
+      clearTimeout(nap);
+      // Sleep until its next move, so a quiet page costs nothing.
+      if (rest > 0) nap = window.setTimeout(wake, rest * 1000);
+      else wake();
+    }
     renderer.render(scene, camera);
   };
-  const requestDraw = () => {
+  const wake = () => {
     if (!frame) frame = requestAnimationFrame(draw);
   };
+  const requestDraw = () => {
+    stirred = true;
+    wake();
+  };
+  const point = (e: PointerEvent) => {
+    if (paused()) return;
+    const box = canvas.getBoundingClientRect();
+    pointer.set(
+      ((e.clientX - box.left) / box.width) * 2 - 1,
+      1 - ((e.clientY - box.top) / box.height) * 2,
+    );
+    pointed = performance.now();
+    wake();
+  };
+  const lose = () => {
+    pointed = -Infinity;
+  };
+  if (guest) {
+    window.addEventListener("pointermove", point, { passive: true });
+    window.addEventListener("pointerdown", point, { passive: true });
+    document.documentElement.addEventListener("pointerleave", lose);
+  }
   const resize = new ResizeObserver(() => {
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
     renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
@@ -576,11 +635,14 @@ export function mountScene<
     plants.flatMap((plant, i) => (plant.kept ? [i] : []));
   return {
     tap(x: number, y: number) {
-      const ray = new T.Raycaster();
       ray.setFromCamera(new T.Vector2(x * 2 - 1, 1 - y * 2), camera);
-      const hit = ray.intersectObjects(guest ? [mesh, guest.mesh] : [mesh])[0];
+      const hit = ray.intersectObjects(guest ? [mesh, guest.root] : [mesh])[0];
       if (hit?.faceIndex == null) return;
-      if (hit.object === guest?.mesh) return say(guest.found);
+      if (guest && hit.object !== mesh) {
+        guest.greet();
+        if (!paused()) wake();
+        return say(guest.found);
+      }
       const plant = toggle(hit.faceIndex);
       if (!plant) return;
       if (paused()) snap([plant]);
@@ -601,11 +663,14 @@ export function mountScene<
       resize.disconnect();
       motion.disconnect();
       window.removeEventListener("scroll", requestDraw);
+      window.removeEventListener("pointermove", point);
+      window.removeEventListener("pointerdown", point);
+      document.documentElement.removeEventListener("pointerleave", lose);
+      clearTimeout(nap);
       cancelAnimationFrame(frame);
       mesh.geometry.dispose();
       mesh.material.dispose();
-      guest?.mesh.geometry.dispose();
-      guest?.mesh.material.dispose();
+      guest?.dispose();
       renderer.dispose();
     },
   };

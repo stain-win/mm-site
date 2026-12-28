@@ -204,7 +204,7 @@ function walk(stops: Stop[], home = false) {
           ground(kit);
         },
         fog: new T.Fog("#154b45", 11, 40),
-        guest: { mesh: guest, found: "You found the fox." },
+        guest: { ...guest, found: "You found the fox." },
         memory: home
           ? {
               key: "desert-garden-1",
@@ -245,13 +245,13 @@ function walk(stops: Stop[], home = false) {
           // is already waiting at the next stop.
           const stop = stops[Math.round(station)] ?? stops[last]!;
           const [across, along, turn] = stop.fox;
-          guest.position.set(
+          guest.root.position.set(
             stop.side * stop.reach + across,
             -0.06,
             along - stop.at,
           );
-          guest.rotation.y = turn;
-          guest.scale.setScalar(
+          guest.root.rotation.y = turn;
+          guest.root.scale.setScalar(
             Math.max(
               0.001,
               T.MathUtils.smoothstep(Math.abs(f - 0.5), 0.3, 0.46),
