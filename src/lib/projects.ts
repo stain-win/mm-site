@@ -9,7 +9,7 @@ export interface Chapter {
 
 export interface Project {
   /** The page lives at /work/<slug>. */
-  slug: "codegenerato" | "tally" | "gaia";
+  slug: "codegenerato" | "tally" | "gaia" | "esp32rs";
   /** What it is in a few words, for the page title. */
   summary: string;
   /** When the page's content last changed, for the sitemap. */
@@ -211,5 +211,72 @@ export const PROJECTS: Project[] = [
     href: "https://github.com/stain-win/gaia",
     action: "View on GitHub",
     art: "orbit",
+  },
+  {
+    slug: "esp32rs",
+    summary: "Rust on ESP32, in the browser",
+    updated: "2026-12-28",
+    schema: {
+      "@type": "WebApplication",
+      applicationCategory: "DeveloperApplication",
+      operatingSystem: "Any",
+      browserRequirements: "Flashing a board requires Web Serial (Chrome or Edge)",
+    },
+    intro:
+      "Write Rust for a small ESP32 board and run it on the real thing, straight from a browser tab.",
+    chapters: [
+      {
+        title: "One minute to the first blink",
+        text: [
+          "Getting an LED to blink with Rust usually starts with a compiler, a flashing tool, some drivers and a long setup guide.",
+          "Here you open a page, plug in the board, then press Build and Flash. There is nothing to install and no account to make.",
+        ],
+        image: {
+          src: "/work/esp32rs-wide.jpg",
+          alt: "The esp32.rs homepage: Rust on ESP32, instantly in your browser",
+        },
+      },
+      {
+        title: "Built far away, flashed right here",
+        text: [
+          "The editor holds a normal Rust project. A build farm compiles it in an isolated sandbox, and code it has seen before comes back at once.",
+          "Your browser then writes the result to the board over USB. It checks the chip first, and refuses to flash the wrong one.",
+        ],
+        image: {
+          src: "/work/esp32rs-play.jpg",
+          alt: "The esp32.rs playground, open on a short Rust program that blinks an LED",
+        },
+      },
+      {
+        title: "Every sketch is a link",
+        text: [
+          "Save a sketch and it gets a private address that is hard to guess. Publish it, and anyone can find it and clone it into their own editor.",
+          "Some examples are already built, so a new board can do something useful before you write a line.",
+        ],
+        image: {
+          src: "/work/esp32rs-explore.jpg",
+          alt: "Two community firmwares on esp32.rs, each with its target board and a button to clone it",
+        },
+      },
+      {
+        title: "Look inside a running board",
+        text: [
+          "The debug page connects to a board that already has firmware on it. It shows the serial log, how the flash is divided up and, if the firmware reports them, the state of each pin.",
+          "Talking to a board needs Chrome or Edge, because Firefox and Safari don’t support Web Serial.",
+        ],
+      },
+    ],
+    builtWith: ["Rust", "SolidJS", "Web Serial", "PostgreSQL", "gVisor"],
+    index: "04",
+    title: "esp32.rs",
+    blurb:
+      "A browser editor for Rust on ESP32 boards. It compiles your code on a build farm and flashes the board on your desk, with nothing to install.",
+    category: "Embedded development",
+    preview: "/work/esp32rs-wide.jpg",
+    detail: "/work/esp32rs-wide.jpg",
+    wide: "/work/esp32rs-wide.jpg",
+    href: "https://esp32.rs",
+    action: "Open esp32.rs",
+    art: "wave",
   },
 ];

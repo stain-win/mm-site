@@ -7,7 +7,7 @@ export const PROFILES = [
   "https://www.linkedin.com/in/miroslav-mitrovi%C4%87-573a0529/",
 ];
 /** When the homepage's content last changed. */
-export const HOME_UPDATED = "2026-12-25";
+export const HOME_UPDATED = "2026-12-28";
 
 export const projectUrl = (project: Project) =>
   `${SITE}/work/${project.slug}`;
