@@ -15,9 +15,10 @@ type Stop = {
   fox: [number, number, number];
 };
 
-function ground({ face, rock, random }: Kit) {
+/** The desert floor. `extra` lengthens it for a longer path. */
+function ground({ face, rock, random }: Kit, extra = 0) {
   const columns = 22,
-    rows = 57,
+    rows = 57 + Math.ceil(extra / 1.9),
     size = 1.9;
   const heights = Array.from({ length: (columns + 1) * (rows + 1) }, () =>
     random(),
@@ -58,7 +59,7 @@ function ground({ face, rock, random }: Kit) {
       }
     }
   // Mesas on the horizon, softened by the haze.
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < 16 + Math.ceil(extra / 5.5); i++) {
     const side = i % 2 ? 1 : -1;
     rock(
       side * (12 + random() * 7),
@@ -69,12 +70,12 @@ function ground({ face, rock, random }: Kit) {
       1.1 + random() * 0.9,
     );
   }
-  for (let i = 0; i < 130; i++) {
+  for (let i = 0; i < 130 + Math.round(extra * 1.5); i++) {
     const side = random() > 0.5 ? 1 : -1;
     rock(
       side * (0.9 + random() * 5.5),
       0,
-      9 - random() * 88,
+      9 - random() * (88 + extra),
       0.05 + random() * 0.17,
       ["#fa7944", "#fec36a", "#944057", "#602644"][i % 4]!,
       1,
@@ -120,6 +121,19 @@ function vault({ column, rock, rosette }: Kit) {
   rock(0, 0.1, 0, 1.4, "#813249", 0.4);
   rock(-1.5, 0.25, 1.35, 0.5, "#ff9420");
 }
+// esp32.rs: a squat barrel with a row of stems on either side, like a chip
+// and its pins.
+function chip({ column, rock, rosette }: Kit) {
+  column(0, -0.1, 2.9, 1.05, 0, 1.05);
+  for (let i = 0; i < 4; i++) {
+    const z = 1.05 - i * 0.72;
+    column(-1.55, z, 1.35 + i * 0.3, 0.21, 0, i % 2 ? 0 : 0.3);
+    column(1.55, z, 1.35 + i * 0.3, 0.21, 0, i % 2 ? 0.3 : 0);
+  }
+  rock(-0.7, 0.2, 1.5, 0.42, "#ff8414", 0.8, 2);
+  rock(0.35, 0.15, 1.75, 0.3, "#ad2846");
+  rosette(new V(1.05, 0.12, 1.75), 0.55);
+}
 // About: one plant, mid-bloom, with room around it.
 function lone({ column, rock, rosette }: Kit) {
   column(0, 0, 3, 0.52, 0.22, 1.15);
@@ -141,10 +155,9 @@ const HOME: Stop[] = [
   { at: 22, side: -1, reach: 2.7, plant: pipes, fox: [1.9, 0.4, -0.5] },
   { at: 34, side: 1, reach: 2.6, plant: family, fox: [-2.2, 0.9, 0.5] },
   { at: 46, side: -1, reach: 2.7, plant: vault, fox: [2.3, 0.7, 0.3] },
-  { at: 58, side: 1, reach: 2.5, plant: lone, fox: [-1.5, 0.5, 0.6] },
-  // Both last stops are on one side, so the gap is longer: on phones the camera
-  // must be past the plant before it.
-  { at: 73, side: 1, reach: 3, plant: grove, fox: [-3.3, 1.7, 0.5] },
+  { at: 58, side: 1, reach: 2.8, plant: chip, fox: [-2.6, 1, 0.5] },
+  { at: 70, side: -1, reach: 2.5, plant: lone, fox: [1.7, 0.5, -0.4] },
+  { at: 84, side: 1, reach: 3, plant: grove, fox: [-3.3, 1.7, 0.5] },
 ];
 
 /** A project's page: its own planting at both ends, the others in between. */
@@ -169,7 +182,8 @@ const chapters = (
     ? [{ at: 56, side: 1, reach: 2.6, plant: lone, fox: [-1.7, 0.6, 0.4] } as Stop]
     : []),
   {
-    // Longer for the same reason as on the homepage.
+    // The last two stops can be on one side, so the gap is longer: on phones the
+    // camera must be past the plant before it.
     at: fourth ? 71 : 56,
     side: 1,
     reach: 3,
@@ -182,6 +196,7 @@ const PROJECT_STOPS = {
   codegenerato: chapters(pipes, vault, family, pipes),
   tally: chapters(family, pipes, vault),
   gaia: chapters(vault, family, pipes),
+  esp32rs: chapters(chip, pipes, vault, family),
 };
 
 function walk(stops: Stop[], home = false) {
@@ -201,13 +216,14 @@ function walk(stops: Stop[], home = false) {
         compose(kit) {
           for (const { side, reach, at, plant } of stops)
             plant(shift(kit, side * reach, -at));
-          ground(kit);
+          // The ground reaches past the last stop, into the haze.
+          ground(kit, Math.max(0, stops.at(-1)!.at - 73));
         },
         fog: new T.Fog("#154b45", 11, 40),
-        guest: { mesh: guest, found: "You found the fox." },
+        guest: { ...guest, found: "You found the fox." },
         memory: home
           ? {
-              key: "desert-garden-1",
+              key: "desert-garden-2",
               stops: stops.length,
               stopOf(root) {
                 const away = stops.map((stop) => Math.abs(root.z + stop.at));
@@ -217,7 +233,7 @@ function walk(stops: Stop[], home = false) {
           : undefined,
         // Night holds through the work, then lifts towards the last stop.
         dawn: home
-          ? (station) => T.MathUtils.smoothstep(station, 2.6, stops.length - 1)
+          ? (station) => T.MathUtils.smoothstep(station, stops.length - 3.4, stops.length - 1)
           : undefined,
         place({ camera, w, h, portrait, station, angle }) {
           const last = stops.length - 1;
@@ -245,13 +261,13 @@ function walk(stops: Stop[], home = false) {
           // is already waiting at the next stop.
           const stop = stops[Math.round(station)] ?? stops[last]!;
           const [across, along, turn] = stop.fox;
-          guest.position.set(
+          guest.root.position.set(
             stop.side * stop.reach + across,
             -0.06,
             along - stop.at,
           );
-          guest.rotation.y = turn;
-          guest.scale.setScalar(
+          guest.root.rotation.y = turn;
+          guest.root.scale.setScalar(
             Math.max(
               0.001,
               T.MathUtils.smoothstep(Math.abs(f - 0.5), 0.3, 0.46),

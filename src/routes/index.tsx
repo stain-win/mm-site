@@ -18,6 +18,11 @@ const MARKERS: { color: string; seed: number; blooms: Bloom[] }[] = [
     blooms: [{ x: 55, y: 730, r: 165, agave: true }],
   },
   { color: "#a8325a", seed: 143, blooms: [{ x: 940, y: 725, r: 150 }] },
+  {
+    color: "#ff8414",
+    seed: 58,
+    blooms: [{ x: 55, y: 730, r: 165, agave: true }],
+  },
 ];
 
 function Walk(props: { paused: () => boolean }) {
@@ -45,7 +50,7 @@ function Walk(props: { paused: () => boolean }) {
           )}
         </For>
       </section>
-      <section id="bio" class="resting-place" data-station="right">
+      <section id="bio" class="resting-place" data-station="left">
         <div class="night">
           <h2>
             About <em>me</em>

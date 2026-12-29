@@ -12,6 +12,7 @@ export default defineConfig({
         "/work/codegenerato",
         "/work/tally",
         "/work/gaia",
+        "/work/esp32rs",
         "/404.html",
         "/sitemap.xml",
         "/llms.txt"
