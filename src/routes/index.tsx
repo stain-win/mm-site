@@ -3,7 +3,7 @@ import DesertShell, { TITLE } from "~/components/DesertShell";
 import Seo from "~/components/Seo";
 import Stone, { type Bloom } from "~/components/Stone";
 import { trackBloom } from "~/lib/bloom";
-import { PROJECTS } from "~/lib/projects";
+import { PROJECTS, splitLede } from "~/lib/projects";
 import { homeGraph } from "~/lib/site";
 import "./index.css";
 
@@ -25,9 +25,6 @@ const MARKERS: { color: string; seed: number; blooms: Bloom[] }[] = [
   },
 ];
 
-/* The first sentence says what the project is, so it leads in the serif. */
-const lede = (blurb: string) => blurb.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? blurb;
-
 function Walk(props: { paused: () => boolean }) {
   let work!: HTMLElement;
   onMount(() =>
@@ -45,8 +42,8 @@ function Walk(props: { paused: () => boolean }) {
                   {p.index} / {p.category}
                 </small>
                 <h3 style={{ "--letters": p.title.length }}>{p.title}</h3>
-                <p class="lede">{lede(p.blurb)}</p>
-                <p>{p.blurb.slice(lede(p.blurb).length).trim()}</p>
+                <p class="lede">{splitLede(p.blurb)[0]}</p>
+                <p>{splitLede(p.blurb)[1]}</p>
                 <strong>Read about {p.title} →</strong>
               </div>
               <Stone src={p.wide} {...MARKERS[i()]!} />

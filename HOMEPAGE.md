@@ -21,7 +21,7 @@ The plants, their spacing and the camera live in [trail.ts](src/lib/trail.ts). T
 
 ## Project descriptions
 
-The first sentence of a project's `blurb` is its lede, in Gambetta italic, and the rest follows in Switzer. The opening line of a project page is a lede too. Chapters are Switzer only. Write each blurb so its first sentence says what the project is.
+The first sentence of a project's `blurb` is its lede, in Gambetta italic, and the rest follows in Switzer. On project pages the opening line is a lede, and so is the first sentence of every chapter. Write each blurb so its first sentence says what the project is, and each chapter so its first sentence stands on its own.
 
 ## Interaction
 
