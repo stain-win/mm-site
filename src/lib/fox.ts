@@ -110,13 +110,14 @@ export function fox() {
   // Head, from the back of the skull to the nose.
   loft(
     [
+      ring([0, 0.9, -0.11], 0.001, 0.001, true),
       ring([0, 0.9, -0.08], 0.09, 0.09, true),
       ring([0, 0.92, 0.06], 0.22, 0.17, true),
       ring([0, 0.88, 0.2], 0.15, 0.12, true),
       ring([0, 0.82, 0.4], 0.045, 0.04, true),
       ring([0, 0.82, 0.45], 0.001, 0.001, true),
     ],
-    (p, row) => (row === 3 ? DARK : p.y < 0.86 ? CREAM : FUR),
+    (p, row) => (row === 4 ? DARK : p.y < 0.86 ? CREAM : FUR),
   );
   const head = piece(NECK, root);
   head.rotation.order = "YXZ";
