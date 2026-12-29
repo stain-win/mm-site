@@ -34,8 +34,11 @@
 #oasis .walk h3 {
   font-size: min(calc(var(--column) / var(--letters) * 1.83), 9.5vw, 17svh, 150px);
 }
+#oasis .walk p:not(.lede) {
+  margin-top: 0.7em;
+}
 #oasis .walk strong {
-  margin-top: 0.8em;
+  margin-top: 0.9em;
 }
 .resting-place {
   display: flex;

@@ -25,6 +25,9 @@ const MARKERS: { color: string; seed: number; blooms: Bloom[] }[] = [
   },
 ];
 
+/* The first sentence says what the project is, so it leads in the serif. */
+const lede = (blurb: string) => blurb.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? blurb;
+
 function Walk(props: { paused: () => boolean }) {
   let work!: HTMLElement;
   onMount(() =>
@@ -42,7 +45,8 @@ function Walk(props: { paused: () => boolean }) {
                   {p.index} / {p.category}
                 </small>
                 <h3 style={{ "--letters": p.title.length }}>{p.title}</h3>
-                <p>{p.blurb}</p>
+                <p class="lede">{lede(p.blurb)}</p>
+                <p>{p.blurb.slice(lede(p.blurb).length).trim()}</p>
                 <strong>Read about {p.title} →</strong>
               </div>
               <Stone src={p.wide} {...MARKERS[i()]!} />

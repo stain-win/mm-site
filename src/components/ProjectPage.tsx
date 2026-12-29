@@ -97,7 +97,7 @@ export default function ProjectPage(props: { slug: Project["slug"] }) {
               <h1 style={{ "--letters": project.title.length }}>
                 {project.title}
               </h1>
-              <p>{project.intro}</p>
+              <p class="lede">{project.intro}</p>
               <a href={project.href}>
                 {project.action} <span aria-hidden="true">↗</span>
               </a>
