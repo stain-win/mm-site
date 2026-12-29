@@ -403,6 +403,23 @@ html:has(#oasis) {
   text-transform: uppercase;
   color: var(--sun);
 }
+/* Project descriptions: a serif lede says what it is, then sans for the detail. */
+#oasis :is(.walk, .chapters) .night p:not(.lede) {
+  line-height: 1.6;
+  max-width: 46ch;
+  text-wrap: pretty;
+}
+#oasis .night .lede {
+  max-width: 34ch;
+  color: var(--sand);
+  font: italic 400 clamp(23px, 2.05vw, 34px)/1.24 var(--font-serif);
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+#oasis .project-cover .lede {
+  width: auto;
+  font-size: clamp(25px, 2.5vw, 42px);
+}
 /* Short names grow large and long ones still fit the column on one line. */
 #oasis .night h3 {
   font-size: min(calc(var(--column) / var(--letters) * 1.83), 15vw, 230px);

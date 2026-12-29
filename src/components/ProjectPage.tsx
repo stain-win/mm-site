@@ -3,7 +3,7 @@ import DesertShell from "./DesertShell";
 import Seo from "./Seo";
 import Stone from "./Stone";
 import { trackBloom } from "~/lib/bloom";
-import { PROJECTS, type Project } from "~/lib/projects";
+import { PROJECTS, splitLede, type Project } from "~/lib/projects";
 import { AUTHOR, projectGraph } from "~/lib/site";
 import "./project-page.css";
 
@@ -32,7 +32,15 @@ function Chapters(props: { project: Project; paused: () => boolean }) {
           <section data-station={i() % 2 ? "right" : "left"}>
             <div class="night">
               <h2>{chapter.title}</h2>
-              <For each={chapter.text}>{(text) => <p>{text}</p>}</For>
+              <p class="lede">{splitLede(chapter.text[0]!)[0]}</p>
+              <For
+                each={[
+                  splitLede(chapter.text[0]!)[1],
+                  ...chapter.text.slice(1),
+                ].filter(Boolean)}
+              >
+                {(text) => <p>{text}</p>}
+              </For>
               <Show when={chapter.code}>
                 <pre>
                   <code>{chapter.code}</code>
@@ -97,7 +105,7 @@ export default function ProjectPage(props: { slug: Project["slug"] }) {
               <h1 style={{ "--letters": project.title.length }}>
                 {project.title}
               </h1>
-              <p>{project.intro}</p>
+              <p class="lede">{project.intro}</p>
               <a href={project.href}>
                 {project.action} <span aria-hidden="true">↗</span>
               </a>

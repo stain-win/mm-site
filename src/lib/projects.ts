@@ -7,6 +7,12 @@ export interface Chapter {
   code?: string;
 }
 
+/** Splits copy into its first sentence, which is set in the serif, and the rest. */
+export const splitLede = (text: string): [lede: string, rest: string] => {
+  const lede = text.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? text;
+  return [lede, text.slice(lede.length).trim()];
+};
+
 export interface Project {
   /** The page lives at /work/<slug>. */
   slug: "codegenerato" | "tally" | "gaia" | "esp32rs";

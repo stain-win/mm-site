@@ -19,6 +19,10 @@ Each project has its own planting, on alternating sides of the path, with copy o
 
 The plants, their spacing and the camera live in [trail.ts](src/lib/trail.ts). The order of its stops must match the `data-station` elements on the page.
 
+## Project descriptions
+
+The first sentence of a project's `blurb` is its lede, in Gambetta italic, and the rest follows in Switzer. On project pages the opening line is a lede, and so is the first sentence of every chapter. Write each blurb so its first sentence says what the project is, and each chapter so its first sentence stands on its own.
+
 ## Interaction
 
 The walk rests near each stop and moves between them. Dragging looks around. While paused, or with reduced motion enabled, the camera cuts from stop to stop. `public/trail.png` stands in for the scene until it loads.

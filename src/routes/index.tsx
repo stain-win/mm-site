@@ -3,7 +3,7 @@ import DesertShell, { TITLE } from "~/components/DesertShell";
 import Seo from "~/components/Seo";
 import Stone, { type Bloom } from "~/components/Stone";
 import { trackBloom } from "~/lib/bloom";
-import { PROJECTS } from "~/lib/projects";
+import { PROJECTS, splitLede } from "~/lib/projects";
 import { homeGraph } from "~/lib/site";
 import "./index.css";
 
@@ -42,7 +42,8 @@ function Walk(props: { paused: () => boolean }) {
                   {p.index} / {p.category}
                 </small>
                 <h3 style={{ "--letters": p.title.length }}>{p.title}</h3>
-                <p>{p.blurb}</p>
+                <p class="lede">{splitLede(p.blurb)[0]}</p>
+                <p>{splitLede(p.blurb)[1]}</p>
                 <strong>Read about {p.title} →</strong>
               </div>
               <Stone src={p.wide} {...MARKERS[i()]!} />
