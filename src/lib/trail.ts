@@ -160,43 +160,51 @@ const HOME: Stop[] = [
   { at: 84, side: 1, reach: 3, plant: grove, fox: [-3.3, 1.7, 0.5] },
 ];
 
-/** A project's page: its own planting at both ends, the others in between. */
-const chapters = (
-  own: Stop["plant"],
-  second: Stop["plant"],
-  third: Stop["plant"],
-  /** For a project with one more chapter. */
-  fourth?: Stop["plant"],
-): Stop[] => [
-  { at: 0, side: 1, reach: 3, plant: own, fox: [-2.5, 0.6, 0.35] },
-  { at: 20, side: -1, reach: 2.6, plant: second, fox: [1.8, 0.7, -0.5] },
-  { at: 32, side: 1, reach: 2.6, plant: third, fox: [-1.9, 0.8, 0.5] },
-  {
-    at: 44,
-    side: -1,
-    reach: 2.6,
-    plant: fourth ?? lone,
-    fox: [1.7, 0.6, 0.2],
-  },
-  ...(fourth
-    ? [{ at: 56, side: 1, reach: 2.6, plant: lone, fox: [-1.7, 0.6, 0.4] } as Stop]
-    : []),
-  {
-    // The last two stops can be on one side, so the gap is longer: on phones the
-    // camera must be past the plant before it.
-    at: fourth ? 71 : 56,
-    side: 1,
-    reach: 3,
-    plant: own,
-    fox: [-1.9, 1.5, 0.4],
-  },
+/** Where the fox waits at a chapter, in turn. */
+const FOX: Stop["fox"][] = [
+  [1.8, 0.7, -0.5],
+  [-1.9, 0.8, 0.5],
+  [1.7, 0.6, 0.2],
+  [-1.7, 0.6, 0.4],
 ];
 
-const PROJECT_STOPS = {
-  codegenerato: chapters(pipes, vault, family, pipes),
-  tally: chapters(family, pipes, vault),
-  gaia: chapters(vault, family, pipes),
-  esp32rs: chapters(chip, pipes, vault, family),
+/**
+ * A project's page: its own planting at both ends and one stop for each chapter
+ * in between. `plants` are for every chapter but the last, which has the lone
+ * plant.
+ */
+const chapters = (own: Stop["plant"], ...plants: Stop["plant"][]): Stop[] => {
+  const between = [...plants, lone].map(
+    (plant, i): Stop => ({
+      at: 20 + i * 12,
+      side: i % 2 ? 1 : -1,
+      reach: 2.6,
+      plant,
+      fox: FOX[i % FOX.length]!,
+    }),
+  );
+  const last = between.at(-1)!;
+  return [
+    { at: 0, side: 1, reach: 3, plant: own, fox: [-2.5, 0.6, 0.35] },
+    ...between,
+    {
+      // The last two stops can be on one side, so the gap is longer: on phones the
+      // camera must be past the plant before it.
+      at: last.at + (last.side === 1 ? 15 : 12),
+      side: 1,
+      reach: 3,
+      plant: own,
+      fox: [-1.9, 1.5, 0.4],
+    },
+  ];
+};
+
+/** Each needs one plant fewer than the project has chapters. */
+export const PROJECT_STOPS = {
+  codegenerato: chapters(pipes, vault, family, chip, pipes, vault),
+  tally: chapters(family, pipes, vault, chip, pipes, vault),
+  gaia: chapters(vault, family, pipes, chip, family, pipes),
+  esp32rs: chapters(chip, pipes, vault, family, pipes, vault, family),
 };
 
 function walk(stops: Stop[], home = false) {

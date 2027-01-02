@@ -1,4 +1,4 @@
-import { For, Show, onCleanup, onMount } from "solid-js";
+import { For, Show, createSignal, onCleanup, onMount } from "solid-js";
 import DesertShell from "./DesertShell";
 import Seo from "./Seo";
 import Stone from "./Stone";
@@ -18,21 +18,48 @@ const STONES = [
 
 function Chapters(props: { project: Project; paused: () => boolean }) {
   let root!: HTMLDivElement;
-  onMount(() =>
-    onCleanup(
-      trackBloom([...root.querySelectorAll("section")], props.paused),
-    ),
-  );
+  /** The chapter on screen, counted from 1; 0 before the first and after the last. */
+  const [place, setPlace] = createSignal(0);
+  onMount(() => {
+    const sections = [...root.querySelectorAll("section")];
+    const find = () => {
+      const middle = window.innerHeight / 2;
+      const { top, bottom } = root.getBoundingClientRect();
+      if (top > middle || bottom < middle) return setPlace(0);
+      const away = sections.map((el) => {
+        const box = el.getBoundingClientRect();
+        return Math.abs((box.top + box.bottom) / 2 - middle);
+      });
+      setPlace(away.indexOf(Math.min(...away)) + 1);
+    };
+    find();
+    window.addEventListener("scroll", find, { passive: true });
+    window.addEventListener("resize", find);
+    const stopBloom = trackBloom(sections, props.paused);
+    onCleanup(() => {
+      stopBloom();
+      window.removeEventListener("scroll", find);
+      window.removeEventListener("resize", find);
+    });
+  });
   const next = () =>
     PROJECTS[(PROJECTS.indexOf(props.project) + 1) % PROJECTS.length]!;
   return (
     <div class="chapters" ref={root}>
+      <p class="place" classList={{ shown: place() > 0 }} aria-hidden="true">
+        <b>{place() || 1}</b> / {props.project.chapters.length}
+      </p>
       <For each={props.project.chapters}>
         {(chapter, i) => (
-          <section data-station={i() % 2 ? "right" : "left"}>
+          <section
+            data-station={i() % 2 ? "right" : "left"}
+            classList={{ commentary: chapter.commentary }}
+          >
             <div class="night">
               <h2>{chapter.title}</h2>
-              <p class="lede">{splitLede(chapter.text[0]!)[0]}</p>
+              <p class={chapter.commentary ? "opening" : "lede"}>
+                {splitLede(chapter.text[0]!)[0]}
+              </p>
               <For
                 each={[
                   splitLede(chapter.text[0]!)[1],
@@ -41,20 +68,32 @@ function Chapters(props: { project: Project; paused: () => boolean }) {
               >
                 {(text) => <p>{text}</p>}
               </For>
+              <Show when={chapter.stack}>
+                <dl>
+                  <For each={chapter.stack}>
+                    {(part) => (
+                      <div>
+                        <dt>{part.name}</dt>
+                        <dd>{part.why}</dd>
+                      </div>
+                    )}
+                  </For>
+                </dl>
+              </Show>
               <Show when={chapter.code}>
                 <pre>
                   <code>{chapter.code}</code>
                 </pre>
               </Show>
               <Show when={i() === props.project.chapters.length - 1}>
-                <ul aria-label="Built with">
-                  <For each={props.project.builtWith}>
-                    {(name) => <li>{name}</li>}
-                  </For>
-                </ul>
-                <a class="next" href={`/work/${next().slug}`}>
-                  Next project: {next().title} →
-                </a>
+                <p class="onward">
+                  <a href={props.project.href}>
+                    {props.project.action} <span aria-hidden="true">↗</span>
+                  </a>
+                  <a href={`/work/${next().slug}`}>
+                    Next: {next().title} <span aria-hidden="true">→</span>
+                  </a>
+                </p>
               </Show>
             </div>
             <Show when={chapter.image}>
@@ -106,6 +145,9 @@ export default function ProjectPage(props: { slug: Project["slug"] }) {
                 {project.title}
               </h1>
               <p class="lede">{project.intro}</p>
+              <ul aria-label="Built with">
+                <For each={project.builtWith}>{(name) => <li>{name}</li>}</For>
+              </ul>
               <a href={project.href}>
                 {project.action} <span aria-hidden="true">↗</span>
               </a>

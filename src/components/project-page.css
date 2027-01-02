@@ -33,6 +33,8 @@
   margin-top: 0.85em;
 }
 .chapters pre {
+  width: fit-content;
+  max-width: 100%;
   margin-top: 1.4em;
   padding: 0.9em 1.3em;
   border-radius: 1em;
@@ -41,20 +43,113 @@
   font: 0.82em/1.5 var(--font-mono);
   white-space: pre-wrap;
 }
-.chapters ul {
+
+
+/* Commentary is the builder speaking: its title is set in the serif, and its
+   first sentence stays in the sans, a little brighter than the rest. */
+#oasis .chapters .commentary h2 {
+  font: italic 400 min(5.2vw, 92px)/1 var(--font-serif);
+  letter-spacing: 0;
+}
+#oasis .chapters .opening {
+  color: var(--sand);
+  font-weight: 500;
+}
+/* Chapters with no stone hold more copy, so the night behind them reaches its
+   edges. */
+.chapters section:not(:has(.stone)) .night::before {
+  background: radial-gradient(
+    closest-side,
+    rgb(12 38 41 / 0.9) 58%,
+    rgb(12 38 41 / 0.66) 82%,
+    transparent
+  );
+}
+/* What a project is made of: the part in mono, then why it is there. */
+.chapters dl {
+  display: grid;
+  gap: 0.9em;
+  max-width: 60ch;
+  margin-top: 1.4em;
+}
+.chapters dl div {
+  display: grid;
+  grid-template-columns: 8.5em 1fr;
+  gap: 1.2em;
+}
+.chapters dt {
+  padding-top: 0.32em;
+  font: max(13px, 0.72em)/1.5 var(--font-mono);
+  color: var(--sun);
+}
+.chapters dd {
+  color: #d3e1d9;
+  font-size: 0.94em;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+/* The cover names what it is built with. */
+.project-cover ul {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4em 1.6em;
-  max-width: 34em;
-  margin-top: 1.8em;
+  margin-block: 1.5em 1.7em;
   font: max(13px, 0.72em)/1.6 var(--font-mono);
   color: var(--sun);
 }
-#oasis .chapters .next {
-  margin-top: 1.4em;
-  font-weight: 500;
+/* The end of a page: out to the project, or on to the next one. */
+#oasis .chapters .onward {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8em;
+  max-width: none;
+  margin-top: 2em;
 }
-
+#oasis .chapters .onward a {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.2em;
+  min-height: 44px;
+  padding: 0.7em 1.4em;
+  border: 1px solid var(--sun);
+  border-radius: 3em;
+  color: var(--sand);
+  font-size: 0.92em;
+  font-weight: 500;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+#oasis .chapters .onward a:first-child,
+#oasis .chapters .onward a:hover {
+  background: var(--sun);
+  color: #132727;
+}
+#oasis .chapters .onward a:first-child:hover {
+  background: var(--sand);
+  border-color: var(--sand);
+}
+/* Which chapter this is, while one is on screen. */
+.chapters .place {
+  position: fixed;
+  left: 6vw;
+  bottom: 3svh;
+  z-index: 2;
+  margin: 0;
+  font: 12px var(--font-mono);
+  letter-spacing: 0.12em;
+  color: var(--sun);
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+.chapters .place.shown {
+  opacity: 1;
+}
+.chapters .place b {
+  color: var(--sand);
+  font-weight: 400;
+}
 /* Phones: copy on the sky, with the plants and the stone below it. */
 @media (max-width: 800px), (max-width: 1024px) and (orientation: portrait) {
   #oasis .project-cover h1 {
@@ -75,5 +170,29 @@
   }
   #oasis .chapters h2 {
     font-size: min(10vw, 68px);
+  }
+  .chapters dl div {
+    grid-template-columns: 1fr;
+    gap: 0.1em;
+  }
+  .chapters dd {
+    font-size: 1em;
+  }
+  /* Copy sits on the open sky here, so the night is a band across the screen. */
+  .chapters section:not(:has(.stone)) .night::before {
+    inset: -5% -12%;
+    background: linear-gradient(
+      transparent,
+      rgb(12 38 41 / 0.88) 7%,
+      rgb(12 38 41 / 0.88) 92%,
+      transparent
+    );
+  }
+  #oasis .chapters .commentary h2 {
+    font-size: min(11vw, 72px);
+  }
+  .chapters .place {
+    left: 5vw;
+    bottom: 2svh;
   }
 }

@@ -37,9 +37,16 @@ The walk starts at night. From Gaia onwards the horizon warms, reaching first li
 
 ## Project pages
 
-`/work/codegenerato`, `/work/tally` and `/work/gaia` use the same walk with the project's own planting at both ends. Copy lives in [projects.ts](src/lib/projects.ts) and must be checkable against the project itself. `<slug>-scene.png` stands in while the scene loads and `<slug>-og.jpg` is the social card.
+`/work/codegenerato`, `/work/tally`, `/work/gaia` and `/work/esp32rs` use the same walk with the project's own planting at both ends. Copy lives in [projects.ts](src/lib/projects.ts) and must be checkable against the project itself. `<slug>-scene.png` stands in while the scene loads and `<slug>-og.jpg` is the social card.
 
 Search and social tags live in [Seo.tsx](src/components/Seo.tsx), and structured data in [site.ts](src/lib/site.ts). `sitemap.xml` and `llms.txt` are built from the project list. When a page's content changes, update its `updated` date in `projects.ts`, or `HOME_UPDATED` for the homepage. Each project needs as many stops in `trail.ts` as it has chapters, plus the opening and the contact section.
+
+A page's chapters come in one order: what the project does (with a stone where there is a screenshot), then one "What it's made of" chapter, then developer commentary, which ends the page.
+
+- **What it's made of** has a `stack`: at most four parts, each with what it does and why it is there. A personal reason goes here only if Miroslav gave it.
+- **Commentary** (`commentary`) is how a part was built, in the first person. Its title is set in the serif italic and its first sentence stays in the sans, a little brighter; there is no label above the title. It has no stone, so its copy has the whole column: up to three short paragraphs and at most one line of code. Every fact in it must come from the project's code, docs or commit history, and it stays at the level of the design: no limits, addresses or names of secrets from a private project.
+
+The cover lists `builtWith` under the opening line. The last chapter ends with two links: out to the project, and on to the next one. While a chapter is on screen a small counter at the bottom left says which one it is.
 
 The 404 page has a single plant, the fox and a link home. The build writes it to `404.html`, which Firebase serves for unknown addresses.
 

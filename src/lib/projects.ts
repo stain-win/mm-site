@@ -3,8 +3,12 @@ export interface Chapter {
   text: string[];
   /** A screenshot at 1.4:1, set into a stone. */
   image?: { src: string; alt: string };
-  /** A command shown on its own line. */
+  /** A command or a line of the project's code, shown on its own line. */
   code?: string;
+  /** Developer commentary: how it was built, told by the person who built it. */
+  commentary?: true;
+  /** What the project is made of, at most four parts: each one, then what it does and why it is there. */
+  stack?: { name: string; why: string }[];
 }
 
 /** Splits copy into its first sentence, which is set in the serif, and the rest. */
@@ -44,7 +48,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "codegenerato",
     summary: "Free online developer tools",
-    updated: "2026-12-25",
+    updated: "2027-01-01",
     schema: {
       "@type": "WebApplication",
       applicationCategory: "DeveloperApplication",
@@ -88,10 +92,41 @@ export const PROJECTS: Project[] = [
         },
       },
       {
-        title: "Built with",
-        text: [
-          "SolidStart renders the pages, so each tool has its own address that search engines can read.",
+        title: "What it’s made of",
+        text: ["Nearly everything here runs in your tab, with a small Rust backend behind it."],
+        stack: [
+          {
+            name: "SolidStart",
+            why: "Pages are rendered on the server, so each tool has its own address that search engines can read.",
+          },
+          {
+            name: "DuckDB Wasm",
+            why: "A full analytical database inside the tab. It is what lets you run SQL on a file without uploading it.",
+          },
+          {
+            name: "Rust + PostgreSQL",
+            why: "The API and the bulk QR worker are written in Rust, with PostgreSQL behind them.",
+          },
         ],
+      },
+      {
+        commentary: true,
+        title: "Two encoders, on purpose",
+        text: [
+          "The site ships two QR encoders, and that is deliberate. The generator uses a styling library that draws the dots, colors and logo, and it loads only when you open the tool.",
+          "For the homepage it was too heavy, and it gave me no control over single squares. So the live code there uses a tiny encoder that hands back the raw grid, and I draw and animate every square myself.",
+          "I once counted the white border in pixels. The standard counts it in squares and asks for four, and my codes had about one. The print check that came out of that fix never says a code will scan. Its best answer is “no problems found”, because it can’t see the ink or the scanner.",
+        ],
+      },
+      {
+        commentary: true,
+        title: "A query you can stop",
+        text: [
+          "The hard part was the Cancel button. DuckDB’s usual query call blocks until it is done and can’t be interrupted, so every statement here goes through the streaming call, the only one that can be cancelled.",
+          "Memory was the other problem. WebAssembly memory grows and never shrinks, so after a large file the only way to give it back is to end the worker. Leaving the page does exactly that.",
+          "One footnote: the engine itself is downloaded from a public CDN the first time you use it. Your file is not sent anywhere.",
+        ],
+        code: "await handle.conn.cancelSent();",
       },
     ],
     builtWith: ["SolidStart", "TypeScript", "Tailwind CSS", "DuckDB Wasm"],
@@ -110,7 +145,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "tally",
     summary: "Shared shopping list app",
-    updated: "2026-12-25",
+    updated: "2027-01-01",
     schema: {
       "@type": "WebApplication",
       applicationCategory: "LifestyleApplication",
@@ -142,9 +177,52 @@ export const PROJECTS: Project[] = [
         },
       },
       {
-        title: "Built with",
+        title: "What it’s made of",
+        text: ["tally is a web app, a hosted database and one small service of my own."],
+        stack: [
+          {
+            name: "Vue + Ionic",
+            why: "Vue is the framework I’m fastest in. Ionic adds tabs, sheets and gestures that feel like an app, from one web codebase that also installs to the home screen.",
+          },
+          {
+            name: "Supabase",
+            why: "Postgres, sign-in and guest accounts without writing a backend. Who may read or change a list is decided by rules inside the database, and those rules have their own tests.",
+          },
+          {
+            name: "IndexedDB",
+            why: "The phone’s own copy of every list, and the queue of changes still waiting to be sent.",
+          },
+          {
+            name: "Rust + actix-web",
+            why: "The service in between. It is small and cheap to run, it holds a stream open for every phone, and I wanted to build it in Rust. It also keeps the login token in a cookie no script can read.",
+          },
+        ],
+      },
+      {
+        commentary: true,
+        title: "Save first, send later",
         text: [
-          "The app is written in Vue and Ionic. A small Rust service passes live updates to everyone on a list.",
+          "Every change takes the same path, with or without signal. It is written to the phone’s own database, shown on screen and put in a queue. Sending happens afterwards, on its own.",
+          "I got this wrong once. Saving waited for the send, so with no signal the checkout sat on “Saving” for about seven seconds. Now a save is finished the moment it is queued.",
+          "On slow 4G a list used to appear after 600 ms. Now it takes about 31 ms, the same as with no connection at all.",
+        ],
+      },
+      {
+        commentary: true,
+        title: "Whose clock is it?",
+        text: [
+          "“The newest change wins” is one line of code, and most of the work is around it. An edit sends only the fields you changed, so my new quantity doesn’t undo your new note. A delete always wins, and an old copy can never bring an item back.",
+          "The worst bug came from clocks. Every device stamps changes with its own time, and the app used the phone’s clock to remember how far it had synced. A list made on another phone showed “5 left” and opened empty, every time. That marker now comes from the server’s own rows.",
+        ],
+        code: "return new Date(local.updatedAt) > new Date(remote.updatedAt) ? local : remote",
+      },
+      {
+        commentary: true,
+        title: "One stream per list",
+        text: [
+          "Live updates pass through the small Rust service. It keeps one connection to the database’s change feed for each list and fans it out to everyone on that list.",
+          "A browser can’t attach a login token to that kind of stream. So the app swaps its token for a ticket that works once and expires in seconds, and the real token never lands in an address or a log.",
+          "It once leaked connections until the server stopped answering, every few hours. Two reconnects could race and each open its own feed. Now only one task per list can hold that job.",
         ],
       },
     ],
@@ -164,7 +242,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "gaia",
     summary: "Self-hosted secrets manager",
-    updated: "2026-12-25",
+    updated: "2027-01-01",
     schema: {
       "@type": "SoftwareSourceCode",
       codeRepository: "https://github.com/stain-win/gaia",
@@ -178,7 +256,7 @@ export const PROJECTS: Project[] = [
         title: "Between .env and Vault",
         text: [
           "A .env file is easy to commit by accident. HashiCorp Vault is a lot to run for one small web app.",
-          "Gaia sits between them: a single program on your own server, with one encrypted database file.",
+          "Gaia sits between them: a single program on your own server, with every secret encrypted in one database file.",
         ],
         image: {
           src: "/work/gaia-wide.jpg",
@@ -204,6 +282,47 @@ export const PROJECTS: Project[] = [
         ],
         code: "gaia exec -- node server.js",
       },
+      {
+        title: "What it’s made of",
+        text: ["Gaia is four choices, and I can give a reason for each."],
+        stack: [
+          {
+            name: "Go",
+            why: "The daemon, the command line and the terminal UI ship as one static file for Linux, macOS and Windows. Go’s standard library covers TLS 1.3, certificates and AES-GCM. And I wanted to build something real in Go.",
+          },
+          {
+            name: "gRPC + mutual TLS",
+            why: "An app proves who it is with its certificate, so there is no API token to keep, which would only be one more secret. One .proto file describes the API for the Go, TypeScript and Rust clients. I also wanted to learn it properly.",
+          },
+          {
+            name: "BoltDB",
+            why: "A database that lives inside the program: one file, no server to run, and real transactions.",
+          },
+          {
+            name: "Bubble Tea",
+            why: "The terminal UI, down to the turning globe on the start screen.",
+          },
+        ],
+      },
+      {
+        commentary: true,
+        title: "One passphrase, one key",
+        text: [
+          "There is one key, and it comes straight from the passphrase. scrypt stretches the passphrase into 256 bits, and that key seals every value with AES-256-GCM under its own random nonce. Locking wipes the key from memory.",
+          "There is no second layer of keys. The price is that a new passphrase means re-encrypting every secret, so Gaia takes a backup first and then does it all in one transaction.",
+          "Only the values are encrypted. Names and namespaces can be read by anyone who copies the file, and the docs say that too.",
+        ],
+        code: "ciphertext := gcm.Seal(nonce, nonce, plaintext, nil)",
+      },
+      {
+        commentary: true,
+        title: "A certificate is not a permission",
+        text: [
+          "My worst bug here was a design mistake, not a typo. Every certificate is signed by Gaia’s own authority, and for a while that signature was all the admin API asked for. Any registered app could have called it.",
+          "A security review caught it. Admin certificates now carry a marker that only local tooling holding the authority’s key can stamp, and certificates issued over the network never get one.",
+          "Revoking works on the same idea. A revoked certificate still passes the TLS handshake, so every call looks the app up before any handler runs.",
+        ],
+      },
     ],
     builtWith: ["Go", "gRPC", "Mutual TLS", "BoltDB", "AES-256-GCM"],
     index: "03",
@@ -221,7 +340,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "esp32rs",
     summary: "Rust on ESP32, in the browser",
-    updated: "2026-12-29",
+    updated: "2027-01-01",
     schema: {
       "@type": "WebApplication",
       applicationCategory: "DeveloperApplication",
@@ -268,7 +387,49 @@ export const PROJECTS: Project[] = [
         title: "Look inside a running board",
         text: [
           "The debug page connects to a board that already has firmware on it. It shows the serial log, how the flash is divided up and, if the firmware reports them, the state of each pin.",
+          "Pins are reported by the firmware itself. The sketch prints one line per sample and the page reads it out of the serial log.",
           "Talking to a board needs Chrome or Edge, because Firefox and Safari don’t support Web Serial.",
+        ],
+        code: "@gpio o=<hex> e=<hex> i=<hex>",
+      },
+      {
+        title: "What it’s made of",
+        text: ["Two halves: a Rust server that builds, and a page that talks to the board."],
+        stack: [
+          {
+            name: "Rust + Axum",
+            why: "The API. Its types are shared with the page: the TypeScript ones are generated from the Rust ones, and a test fails when they drift.",
+          },
+          {
+            name: "PostgreSQL",
+            why: "Sketches, the build cache and the build queue. The queue is a table, and a worker claims a job with FOR UPDATE SKIP LOCKED.",
+          },
+          {
+            name: "Server-sent events",
+            why: "Build logs stream to the page as they happen. Lose the connection and the page picks up where it stopped.",
+          },
+          {
+            name: "esptool-js",
+            why: "Speaks the chip’s bootloader protocol over Web Serial. I carry a local patch for it, and the serial fix described further on lives there.",
+          },
+        ],
+      },
+      {
+        commentary: true,
+        title: "Compiling a stranger’s code",
+        text: [
+          "A build farm runs code written by strangers, so every project is treated as hostile. Each build has two phases. The first downloads dependencies with network access, and a project can’t bring its own Cargo config to it.",
+          "The second compiles with no network at all, inside gVisor, on a read-only system. The build folder lives in memory and is gone when the job ends, so one build can’t leave anything behind for the next.",
+          "A build’s identity is a hash of its sources, the board, the toolchain and the build image. Same hash, same firmware. The ready-made examples are cache entries filled in ahead of time.",
+        ],
+      },
+      {
+        commentary: true,
+        title: "The byte that arrived twice",
+        text: [
+          "The strangest bug was a byte that arrived twice. Reading flash back stalled in Chrome on macOS. One cause I could pin down: Chrome opens the port in a mode where macOS stores every 0xFF byte twice, in a queue of 1,024 bytes.",
+          "Erased flash is nothing but 0xFF, so a 512-byte packet could need 1,026. The page now asks for 448-byte packets. I tried it on two ESP32-S3 boards. Windows is untested.",
+          "Writing is simpler on purpose. The farm merges bootloader, partition table and app into one image, so the browser does a single write at offset 0.",
         ],
       },
     ],
